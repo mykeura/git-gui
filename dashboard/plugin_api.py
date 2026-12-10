@@ -112,6 +112,33 @@ def _valid_sha(sha: str) -> str:
     return sha
 
 
+def _resolve_base(parents: list[str], parent: Optional[str]) -> tuple[Optional[str], Optional[int]]:
+    """Resolve which parent a commit should be compared against.
+
+    ``parent`` omitted means the first parent, preserving the historical
+    behavior; a root commit then has no base at all. An explicit ``parent`` is
+    a 1-based index (``"1"`` … ``"999"``) or a full/abbreviated commit id that
+    must prefix-match exactly one of ``parents`` — anything else is a
+    ``bad_request``. Nothing user-supplied reaches git unresolved.
+    """
+    if parent is None:
+        return (parents[0], 1) if parents else (None, None)
+    if not parent.strip():
+        raise _err(400, "bad_request", "invalid parent")
+    if not parents:
+        raise _err(400, "bad_request", "root commit has no parents")
+    if parent.isascii() and parent.isdigit() and len(parent) <= 3:
+        idx = int(parent)
+        if not 1 <= idx <= len(parents):
+            raise _err(400, "bad_request", f"parent index out of range: {parent}")
+        return parents[idx - 1], idx
+    sha_prefix = _valid_sha(parent).lower()
+    hits = [(i, p) for i, p in enumerate(parents, 1) if p.startswith(sha_prefix)]
+    if len(hits) != 1:
+        raise _err(400, "bad_request", f"not a parent of this commit: {parent}")
+    return hits[0][1], hits[0][0]
+
+
 def _valid_path(path: str) -> str:
     if not path:
         raise _err(400, "bad_request", "path is required")
@@ -185,10 +212,10 @@ def _parse_decorations(decoration: str) -> list[dict[str, Any]]:
     return refs
 
 
-def _diff_tree(root: str, sha: str, parents: list[str], extra: list[str]) -> str:
-    args = ["diff-tree", "-r", "-M", "--no-commit-id", "-z"]
-    if parents:
-        args += [parents[0], sha]
+def _diff_tree(root: str, sha: str, base: Optional[str], extra: list[str]) -> str:
+    args = ["diff-tree", "-r", "-M", "--no-commit-id", "--no-textconv", "-z"]
+    if base:
+        args += [base, sha]
     else:
         args += ["--root", sha]
     return _text(_run_git(root, args + extra))
@@ -344,7 +371,16 @@ def refs(cwd: str = Query(...)) -> dict[str, Any]:
 
 
 @router.get("/commit")
-def commit(cwd: str = Query(...), sha: str = Query(...)) -> dict[str, Any]:
+def commit(
+    cwd: str = Query(...),
+    sha: str = Query(...),
+    parent: Optional[str] = Query(None),
+) -> dict[str, Any]:
+    """Commit metadata plus the files changed against the chosen parent.
+
+    ``parent`` is a 1-based parent index or a commit id; omitting it compares
+    against ``parents[0]`` (root commit: the empty tree).
+    """
     root = _repo_root(cwd)
     sha = _valid_sha(sha)
     show = _try_git(root, [
@@ -359,9 +395,10 @@ def commit(cwd: str = Query(...), sha: str = Query(...)) -> dict[str, Any]:
         raise _err(500, "git_failed", "unexpected git show output")
     full, parents_field, an, ae, at, cn, ce, ct, subject, body = fields[:10]
     parents = parents_field.split() if parents_field else []
+    base, parent_index = _resolve_base(parents, parent)
 
-    files = _parse_name_status(_diff_tree(root, sha, parents, ["--name-status"]))
-    stats = _parse_numstat(_diff_tree(root, sha, parents, ["--numstat"]))
+    files = _parse_name_status(_diff_tree(root, sha, base, ["--name-status"]))
+    stats = _parse_numstat(_diff_tree(root, sha, base, ["--numstat"]))
     for entry in files:
         adds, dels = stats.get(entry["path"], (None, None))
         entry["additions"] = adds
@@ -370,6 +407,8 @@ def commit(cwd: str = Query(...), sha: str = Query(...)) -> dict[str, Any]:
     return {
         "sha": full,
         "parents": parents,
+        "parent": base,
+        "parentIndex": parent_index,
         "author": {"name": an, "email": ae, "timestamp": int(at)},
         "committer": {"name": cn, "email": ce, "timestamp": int(ct)},
         "subject": subject,
@@ -379,10 +418,17 @@ def commit(cwd: str = Query(...), sha: str = Query(...)) -> dict[str, Any]:
 
 
 @router.get("/diff")
-def diff(cwd: str = Query(...), sha: str = Query(...), path: str = Query(...)) -> dict[str, Any]:
-    """Unified diff of one file against the commit's first parent (root commit:
-    against the empty tree). Renames resolve with ``-M`` so the rename header
-    renders."""
+def diff(
+    cwd: str = Query(...),
+    sha: str = Query(...),
+    path: str = Query(...),
+    parent: Optional[str] = Query(None),
+) -> dict[str, Any]:
+    """Unified diff of one file against the commit's chosen parent (defaults to
+    the first; root commit: against the empty tree). Renames resolve with
+    ``-M`` so the rename header renders. ``empty`` marks a path that does not
+    change against the selected parent, so clients can say so instead of
+    rendering a blank pane."""
     root = _repo_root(cwd)
     sha = _valid_sha(sha)
     path = _valid_path(path)
@@ -390,14 +436,16 @@ def diff(cwd: str = Query(...), sha: str = Query(...), path: str = Query(...)) -
     if header is None:
         raise _err(404, "not_found", f"unknown commit: {sha}")
     parents = _text(header).split()
+    base, parent_index = _resolve_base(parents, parent)
 
-    if parents:
-        args = ["diff", "--no-ext-diff", "--no-textconv", "-M", parents[0], sha, "--", path]
+    if base:
+        args = ["diff", "--no-ext-diff", "--no-textconv", "-M", base, sha, "--", path]
     else:
         args = ["diff-tree", "--no-ext-diff", "--no-textconv", "--root", "-r", "-p", "-M", "--no-commit-id", sha, "--", path]
     proc = _run_git(root, args)
     raw = proc.stdout
     binary = b"Binary files" in raw or b"GIT binary patch" in raw
+    empty = not binary and len(raw) == 0
     truncated = len(raw) > _DIFF_CAP_BYTES
     if truncated:
         raw = raw[:_DIFF_CAP_BYTES]
@@ -405,4 +453,7 @@ def diff(cwd: str = Query(...), sha: str = Query(...), path: str = Query(...)) -
         "diff": raw.decode("utf-8", "replace"),
         "truncated": truncated,
         "binary": binary,
+        "parent": base,
+        "parentIndex": parent_index,
+        "empty": empty,
     }

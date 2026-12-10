@@ -14,6 +14,11 @@
  * args (`t('commitCount', n)`).
  */
 
+// Hoisted: constructing an Intl.PluralRules is expensive, so build one per
+// locale once instead of on every `drawer.filesChanged` call.
+const PLURAL_RU = new Intl.PluralRules('ru')
+const PLURAL_AR = new Intl.PluralRules('ar')
+
 export const LOCALES = {
   en: {
     chip: {
@@ -42,7 +47,10 @@ export const LOCALES = {
       treeView: 'Tree',
       back: 'Back',
       binary: 'Binary file — no diff to show',
-      truncated: 'Diff truncated at 256 KB'
+      truncated: 'Diff truncated at 256 KB',
+      compareTo: 'Compare to',
+      parentLabel: n => `Parent ${n}`,
+      noChangesForParent: 'No changes against this parent'
     },
     refs: {
       more: n => `+${n}`
@@ -111,7 +119,10 @@ export const LOCALES = {
       treeView: 'Árbol',
       back: 'Volver',
       binary: 'Archivo binario — sin diff que mostrar',
-      truncated: 'Diff truncado a 256 KB'
+      truncated: 'Diff truncado a 256 KB',
+      compareTo: 'Comparar con',
+      parentLabel: n => `Padre ${n}`,
+      noChangesForParent: 'Sin cambios respecto a este padre'
     },
     refs: {
       more: n => `+${n}`
@@ -180,7 +191,10 @@ export const LOCALES = {
       treeView: 'Arbre',
       back: 'Retour',
       binary: 'Fichier binaire — pas de diff à afficher',
-      truncated: 'Diff tronqué à 256 Ko'
+      truncated: 'Diff tronqué à 256 Ko',
+      compareTo: 'Comparer à',
+      parentLabel: n => `Parent ${n}`,
+      noChangesForParent: 'Aucune modification par rapport à ce parent'
     },
     refs: {
       more: n => `+${n}`
@@ -249,7 +263,10 @@ export const LOCALES = {
       treeView: 'Baum',
       back: 'Zurück',
       binary: 'Binärdatei — kein Diff verfügbar',
-      truncated: 'Diff auf 256 KB gekürzt'
+      truncated: 'Diff auf 256 KB gekürzt',
+      compareTo: 'Vergleichen mit',
+      parentLabel: n => `Elternteil ${n}`,
+      noChangesForParent: 'Keine Änderungen gegenüber diesem Elternteil'
     },
     refs: {
       more: n => `+${n}`
@@ -313,12 +330,15 @@ export const LOCALES = {
       committer: '\u041a\u043e\u043c\u043c\u0438\u0442\u0435\u0440',
       parents: '\u0420\u043e\u0434\u0438\u0442\u0435\u043b\u0438',
       noSelection: '\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043a\u043e\u043c\u043c\u0438\u0442, \u0447\u0442\u043e\u0431\u044b \u0443\u0432\u0438\u0434\u0435\u0442\u044c \u0434\u0435\u0442\u0430\u043b\u0438',
-      filesChanged: n => { const r = new Intl.PluralRules('ru').select(n); return `${n} ${r === 'one' ? '\u0444\u0430\u0439\u043b \u0438\u0437\u043c\u0435\u043d\u0451\u043d' : r === 'few' ? '\u0444\u0430\u0439\u043b\u0430 \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u043e' : '\u0444\u0430\u0439\u043b\u043e\u0432 \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u043e'}` },
+      filesChanged: n => { const r = PLURAL_RU.select(n); return `${n} ${r === 'one' ? '\u0444\u0430\u0439\u043b \u0438\u0437\u043c\u0435\u043d\u0451\u043d' : r === 'few' ? '\u0444\u0430\u0439\u043b\u0430 \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u043e' : '\u0444\u0430\u0439\u043b\u043e\u0432 \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u043e'}` },
       pathView: '\u041f\u0443\u0442\u044c',
       treeView: '\u0414\u0435\u0440\u0435\u0432\u043e',
       back: '\u041d\u0430\u0437\u0430\u0434',
       binary: '\u0414\u0432\u043e\u0438\u0447\u043d\u044b\u0439 \u0444\u0430\u0439\u043b \u2014 diff \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u0435\u043d',
-      truncated: 'Diff \u043e\u0431\u0440\u0435\u0437\u0430\u043d \u0434\u043e 256 \u041a\u0411'
+      truncated: 'Diff \u043e\u0431\u0440\u0435\u0437\u0430\u043d \u0434\u043e 256 \u041a\u0411',
+      compareTo: 'Сравнить с',
+      parentLabel: n => `Родитель ${n}`,
+      noChangesForParent: 'Нет изменений относительно этого родителя'
     },
     refs: {
       more: n => `+${n}`
@@ -391,7 +411,10 @@ export const LOCALES = {
       treeView: '\u30c4\u30ea\u30fc',
       back: '\u623b\u308b',
       binary: '\u30d0\u30a4\u30ca\u30ea\u30d5\u30a1\u30a4\u30eb \u2014 diff \u306f\u3042\u308a\u307e\u305b\u3093',
-      truncated: 'diff \u306f 256 KB \u3067\u5207\u308a\u6368\u3066\u3089\u308c\u307e\u3057\u305f'
+      truncated: 'diff \u306f 256 KB \u3067\u5207\u308a\u6368\u3066\u3089\u308c\u307e\u3057\u305f',
+      compareTo: '比較対象',
+      parentLabel: n => `親 ${n}`,
+      noChangesForParent: 'この親コミットとの差分はありません'
     },
     refs: {
       more: n => `+${n}`
@@ -460,7 +483,10 @@ export const LOCALES = {
       treeView: '\u6811',
       back: '\u8fd4\u56de',
       binary: '\u4e8c\u8fdb\u5236\u6587\u4ef6\u2014\u65e0\u53ef\u663e\u793a\u7684\u5dee\u5f02',
-      truncated: '\u5dee\u5f02\u5df2\u622a\u65ad\u81f3 256 KB'
+      truncated: '\u5dee\u5f02\u5df2\u622a\u65ad\u81f3 256 KB',
+      compareTo: '对比',
+      parentLabel: n => `父节点 ${n}`,
+      noChangesForParent: '与此父节点相比没有更改'
     },
     refs: {
       more: n => `+${n}`
@@ -529,7 +555,10 @@ export const LOCALES = {
       treeView: '\u6a39',
       back: '\u8fd4\u56de',
       binary: '\u4e8c\u9032\u4f4d\u6a94\u6848\u2014\u7121\u53ef\u986f\u793a\u7684\u5dee\u7570',
-      truncated: '\u5dee\u7570\u5df2\u622a\u65b7\u81f3 256 KB'
+      truncated: '\u5dee\u7570\u5df2\u622a\u65b7\u81f3 256 KB',
+      compareTo: '對比',
+      parentLabel: n => `父節點 ${n}`,
+      noChangesForParent: '與此父節點相比沒有變更'
     },
     refs: {
       more: n => `+${n}`
@@ -593,12 +622,15 @@ export const LOCALES = {
       committer: '\u0627\u0644\u0645\u064f\u0644\u062a\u0632\u0650\u0645',
       parents: '\u0627\u0644\u0622\u0628\u0627\u0621',
       noSelection: '\u0627\u062e\u062a\u0631 \u0627\u0644\u062a\u0632\u0627\u0645\u0627\u064b \u0644\u0639\u0631\u0636 \u062a\u0641\u0627\u0635\u064a\u0644\u0647',
-      filesChanged: n => { const r = new Intl.PluralRules('ar').select(n); return r === 'zero' ? '\u0644\u0627 \u0645\u0644\u0641\u0627\u062a \u0645\u0639\u062f\u0644\u0629' : r === 'one' ? '\u0645\u0644\u0641 \u0648\u0627\u062d\u062f \u0645\u0639\u062f\u0644' : r === 'two' ? '\u0645\u0644\u0641\u0627\u0646 \u0645\u0639\u062f\u0644\u0627\u0646' : `${n} \u0645\u0644\u0641\u0627\u062a \u0645\u0639\u062f\u0644\u0629` },
+      filesChanged: n => { const r = PLURAL_AR.select(n); return r === 'zero' ? '\u0644\u0627 \u0645\u0644\u0641\u0627\u062a \u0645\u0639\u062f\u0644\u0629' : r === 'one' ? '\u0645\u0644\u0641 \u0648\u0627\u062d\u062f \u0645\u0639\u062f\u0644' : r === 'two' ? '\u0645\u0644\u0641\u0627\u0646 \u0645\u0639\u062f\u0644\u0627\u0646' : `${n} \u0645\u0644\u0641\u0627\u062a \u0645\u0639\u062f\u0644\u0629` },
       pathView: '\u0645\u0633\u0627\u0631',
       treeView: '\u0634\u062c\u0631\u0629',
       back: '\u0631\u062c\u0648\u0639',
       binary: '\u0645\u0644\u0641 \u062b\u0646\u0627\u0626\u064a \u2014 \u0644\u0627 diff \u0644\u0644\u0639\u0631\u0636',
-      truncated: '\u062a\u0645 \u0627\u0642\u062a\u0637\u0627\u0639 diff \u0639\u0646\u062f 256 \u0643\u064a\u0644\u0648\u0628\u0627\u064a\u062a'
+      truncated: '\u062a\u0645 \u0627\u0642\u062a\u0637\u0627\u0639 diff \u0639\u0646\u062f 256 \u0643\u064a\u0644\u0648\u0628\u0627\u064a\u062a',
+      compareTo: 'مقارنة مع',
+      parentLabel: n => `الأب ${n}`,
+      noChangesForParent: 'لا توجد تغييرات مقارنة بهذا الأب'
     },
     refs: {
       more: n => `+${n}`

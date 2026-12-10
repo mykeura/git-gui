@@ -37,10 +37,21 @@ import {
   setShowRemotes,
 } from './store'
 
-function Resizer({ onDelta }) {
+function Resizer({ label, onDelta }) {
   return (
     <div
+      aria-label={label}
+      aria-orientation="vertical"
       className="gg-resizer"
+      onKeyDown={e => {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault()
+          onDelta(-16)
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault()
+          onDelta(16)
+        }
+      }}
       onMouseDown={e => {
         e.preventDefault()
         const handle = e.currentTarget  // nulled after dispatch — capture now
@@ -54,6 +65,8 @@ function Resizer({ onDelta }) {
         window.addEventListener('mousemove', move)
         window.addEventListener('mouseup', up)
       }}
+      role="separator"
+      tabIndex={0}
     />
   )
 }
@@ -154,19 +167,22 @@ export function GitGuiPage() {
       >
         <div className="gg-colheads">
           <div className="gg-colhead" style={{ width: colWidths.refs }}>{t('col.refs')}</div>
-          <Resizer onDelta={d => setColWidth('refs', clamp(colWidths.refs + d, 100, 560))} />
+          <Resizer label={t('col.refs')} onDelta={d => setColWidth('refs', clamp(colWidths.refs + d, 100, 560))} />
           <div className="gg-colhead" style={{ width: graphW }}>{t('col.graph')}</div>
           <Resizer
+            label={t('col.graph')}
             onDelta={d => setColWidth('graph', clamp(graphW + d, graphWidth(1), graphWidth(maxLanes) + 160))}
           />
           <div className="gg-colhead" style={{ flex: 1 }}>{t('col.message')}</div>
         </div>
         <div className="gg-body">
           <div
+            aria-label={t('pageTitle')}
             className="gg-scroll"
             onKeyDown={onKeyDown}
             onScroll={windowing.onScroll}
             ref={windowing.ref}
+            role="listbox"
             tabIndex={0}
           >
             <div className="gg-rows" style={{ height: windowing.totalHeight }}>
@@ -181,10 +197,19 @@ export function GitGuiPage() {
                 ].join(' ')
                 return (
                   <div
+                    aria-selected={c.sha === selectedSha}
                     className={cls}
                     key={c.sha}
                     onClick={() => selectCommit(c.sha)}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        selectCommit(c.sha)
+                      }
+                    }}
+                    role="option"
                     style={{ top: i * ROW_H, height: ROW_H }}
+                    tabIndex={-1}
                     title={c.subject}
                   >
                     <div className="gg-cell gg-cell-refs" style={{ width: colWidths.refs }}>
@@ -207,7 +232,7 @@ export function GitGuiPage() {
           </div>
           {drawerOpen ? (
             <>
-              <Resizer onDelta={d => setColWidth('drawer', clamp(colWidths.drawer - d, 240, 640))} />
+              <Resizer label={t('drawer.title')} onDelta={d => setColWidth('drawer', clamp(colWidths.drawer - d, 240, 640))} />
               <div className="gg-drawer-slot" style={{ '--gg-drawer-w': `${colWidths.drawer}px` }}>
                 <DetailDrawer cwd={cwd} />
               </div>

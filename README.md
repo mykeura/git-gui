@@ -12,7 +12,7 @@ Git Gui turns the repository your chat is working in into a visual graph: every 
 
 - **Compact right-sidebar pane** — the graph at a glance while you chat; click a commit to jump to the full view.
 - **Full three-column page** — BRANCH / TAG | GRAPH | COMMIT MESSAGE with draggable column widths, ref chips colored by lane, and author + relative time on every row.
-- **Commit drawer** — full message, author/committer, clickable parents, changed files (Path or Tree view), and a unified diff per file.
+- **Commit drawer** — full message, author/committer, clickable parents, changed files (Path or Tree view), and a unified diff per file. On a merge commit, switch which parent the files and diff are compared against.
 - **Follows your session** — shows the repo of the chat you're in; polls every 15 s and only re-reads history when a branch or tag actually moves.
 - **Nine languages, every theme** — translated into all Hermes interface languages (RTL included) and colored from the app's own palette.
 
@@ -53,7 +53,7 @@ Copy the `git-gui` folder so that `plugin.yaml` ends up at `~/.hermes/plugins/gi
 
 - **Reading the graph:** one color per branch line — they stay distinct even for branches merged one after another — and the main branch is always first in blue. Plain dots are commits, rings are merges, and HEAD gets an extra ring. Chips mark branches (check = current), a cloud marks a remote branch, and a tag icon marks a tag.
 - **Columns:** drag the dividers between BRANCH / TAG, GRAPH and COMMIT MESSAGE — widths are remembered. The **Remote branches** toggle in the header shows or hides remote-only refs.
-- **The drawer:** click a commit to open it. Copy the full hash, jump to a parent commit, switch files between Path and Tree, and click a file to see its diff. Binary files and truncated diffs are labeled as such.
+- **The drawer:** click a commit to open it. Copy the full hash, jump to a parent commit, switch files between Path and Tree, and click a file to see its diff. On a merge commit, choose which parent the file list and every diff are compared against — from the summary or straight from the diff header. Binary files, truncated diffs, and files unchanged against the selected parent are labeled as such.
 - **Keyboard:** ↑/↓ moves the selection, Enter opens the drawer, Esc closes it.
 - **Refreshing:** the graph re-checks every 15 seconds but only reloads history when refs change. The **Refresh** button forces it. More history loads automatically as you scroll.
 

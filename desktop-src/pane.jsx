@@ -79,14 +79,15 @@ export function GitGuiPane() {
               const c = commits[i]
               const color = laneColor(row.color)
               return (
-                <div
+                <button
                   className="gg-prow"
                   key={c.sha}
                   onClick={() => open(c.sha)}
                   style={{ top: i * PANE_ROW_H, position: 'absolute', insetInlineStart: 0, width: '100%' }}
                   title={c.subject}
+                  type="button"
                 >
-                  <div className="gg-prow-graph" style={{ maxWidth: '40%' }}>
+                  <span className="gg-prow-graph" style={{ maxWidth: '40%' }}>
                     <GraphCell
                       dotR={3.5}
                       hasRefs={Boolean(c.refs?.length)}
@@ -95,10 +96,10 @@ export function GitGuiPane() {
                       row={row}
                       rowHeight={PANE_ROW_H}
                     />
-                  </div>
+                  </span>
                   <RefChips max={1} refs={c.refs ?? []} color={color} showRemotes={showRemotes} t={t} />
                   <span className="gg-prow-subject">{c.subject}</span>
-                </div>
+                </button>
               )
             })}
           </div>

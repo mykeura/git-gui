@@ -80,6 +80,10 @@ export const getRepo = cwd => call(`/repo?cwd=${enc(cwd)}`)
 export const getGraph = (cwd, skip = 0, limit = 500) =>
   call(`/graph?cwd=${enc(cwd)}&skip=${skip}&limit=${limit}`)
 export const getRefs = cwd => call(`/refs?cwd=${enc(cwd)}`)
-export const getCommit = (cwd, sha) => call(`/commit?cwd=${enc(cwd)}&sha=${enc(sha)}`)
-export const getDiff = (cwd, sha, path) =>
-  call(`/diff?cwd=${enc(cwd)}&sha=${enc(sha)}&path=${enc(path)}`)
+/** Optional `parent` (full sha or 1-based index) picks which side a merge is
+ *  diffed against; omitted → the backend answers for parents[0]. */
+const parentQuery = parent => (parent ? `&parent=${enc(parent)}` : '')
+export const getCommit = (cwd, sha, parent = null) =>
+  call(`/commit?cwd=${enc(cwd)}&sha=${enc(sha)}${parentQuery(parent)}`)
+export const getDiff = (cwd, sha, path, parent = null) =>
+  call(`/diff?cwd=${enc(cwd)}&sha=${enc(sha)}&path=${enc(path)}${parentQuery(parent)}`)

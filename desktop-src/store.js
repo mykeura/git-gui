@@ -28,6 +28,11 @@ export const $showRemotes = atom(true)
 /** Drawer content mode: 'files' | { diff: path } — view, not persisted. */
 export const $drawerView = atom('files')
 
+/** Which parent the drawer compares a merge commit against: full sha or
+ *  1-based index; `null` = the default first parent. Not persisted, and
+ *  reset on every selection so it never leaks across commits. */
+export const $compareParent = atom(null)
+
 let storage = null
 
 const PERSIST = {
@@ -58,7 +63,12 @@ export const setColWidth = (col, px) => {
 export const selectCommit = sha => {
   $selectedSha.set(sha)
   $drawerView.set('files')
+  $compareParent.set(null)
   if (sha) setDrawerOpen(true)
+}
+
+export const setCompareParent = parent => {
+  $compareParent.set(parent || null)
 }
 
 /** One-shot request to scroll the list to a sha (set → page consumes → clears). */

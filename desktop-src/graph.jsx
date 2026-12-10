@@ -25,37 +25,38 @@ export const graphWidth = maxLanes => PAD_X * 2 + Math.max(1, maxLanes) * LANE_W
 
 const laneX = (lane, laneW) => PAD_X + lane * laneW + laneW / 2
 
+/** One edge of a row's SVG slice: a straight pass-through line, or a cubic
+ *  curve when the lane changes between rows. `x(lane)` is the caller's
+ *  lane → pixel column mapping. */
+function renderEdge(e, row, x, mid, rowHeight) {
+  const stroke = laneColor(e.color)
+  if (e.type === 'pass') {
+    return (
+      <line key={`p${e.lane}`} x1={x(e.lane)} y1={0} x2={x(e.lane)} y2={rowHeight} stroke={stroke} strokeWidth={2} />
+    )
+  }
+  if (e.type === 'in') {
+    const x1 = x(e.fromLane)
+    const x2 = x(row.lane)
+    return e.fromLane === row.lane
+      ? <line key={`i${e.fromLane}`} x1={x1} y1={0} x2={x2} y2={mid} stroke={stroke} strokeWidth={2} />
+      : <path key={`i${e.fromLane}`} d={`M ${x1} 0 C ${x1} ${mid}, ${x2} 0, ${x2} ${mid}`} stroke={stroke} strokeWidth={2} fill="none" />
+  }
+  // out
+  const x1 = x(row.lane)
+  const x2 = x(e.toLane)
+  return e.toLane === row.lane
+    ? <line key={`o${e.toLane}`} x1={x1} y1={mid} x2={x2} y2={rowHeight} stroke={stroke} strokeWidth={2} />
+    : <path key={`o${e.toLane}`} d={`M ${x1} ${mid} C ${x1} ${rowHeight}, ${x2} ${mid}, ${x2} ${rowHeight}`} stroke={stroke} strokeWidth={2} fill="none" />
+}
+
 export function GraphCell({ row, rowHeight = ROW_H, laneWidth = LANE_W, lanes, hasRefs = false, dotR }) {
   const w = PAD_X * 2 + Math.max(1, lanes) * laneWidth
   const mid = rowHeight / 2
   const color = laneColor(row.color)
   const x = l => laneX(l, laneWidth)
 
-  const parts = []
-  for (const e of row.edges) {
-    const stroke = laneColor(e.color)
-    if (e.type === 'pass') {
-      parts.push(
-        <line key={`p${e.lane}`} x1={x(e.lane)} y1={0} x2={x(e.lane)} y2={rowHeight} stroke={stroke} strokeWidth={2} />,
-      )
-    } else if (e.type === 'in') {
-      const x1 = x(e.fromLane)
-      const x2 = x(row.lane)
-      parts.push(
-        e.fromLane === row.lane
-          ? <line key={`i${e.fromLane}`} x1={x1} y1={0} x2={x2} y2={mid} stroke={stroke} strokeWidth={2} />
-          : <path key={`i${e.fromLane}`} d={`M ${x1} 0 C ${x1} ${mid}, ${x2} 0, ${x2} ${mid}`} stroke={stroke} strokeWidth={2} fill="none" />,
-      )
-    } else { // out
-      const x1 = x(row.lane)
-      const x2 = x(e.toLane)
-      parts.push(
-        e.toLane === row.lane
-          ? <line key={`o${e.toLane}`} x1={x1} y1={mid} x2={x2} y2={rowHeight} stroke={stroke} strokeWidth={2} />
-          : <path key={`o${e.toLane}`} d={`M ${x1} ${mid} C ${x1} ${rowHeight}, ${x2} ${mid}, ${x2} ${rowHeight}`} stroke={stroke} strokeWidth={2} fill="none" />,
-      )
-    }
-  }
+  const parts = row.edges.map(e => renderEdge(e, row, x, mid, rowHeight))
 
   const r = dotR ?? (rowHeight >= 28 ? 4.5 : 3.5)
   const dot = row.isMerge ? (
@@ -90,13 +91,17 @@ export function useWindowing({ count, rowHeight, overscan = 10, endPad = 200, on
   const [el, setEl] = useState(null)
   const [view, setView] = useState({ top: 0, height: 600 })
   const onNearEndRef = useRef(onNearEnd)
-  onNearEndRef.current = onNearEnd
+
+  useEffect(() => {
+    onNearEndRef.current = onNearEnd
+  })
 
   useEffect(() => {
     if (!el) return
-    setView({ top: el.scrollTop, height: el.clientHeight })
     const ro = new ResizeObserver(() => {
-      setView(v => (v.height === el.clientHeight ? v : { ...v, height: el.clientHeight }))
+      setView(v => (v.top === el.scrollTop && v.height === el.clientHeight
+        ? v
+        : { top: el.scrollTop, height: el.clientHeight }))
     })
     ro.observe(el)
     return () => ro.disconnect()

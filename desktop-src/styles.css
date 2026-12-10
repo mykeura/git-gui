@@ -201,6 +201,45 @@
 .gg-parent-link:hover { text-decoration: underline; }
 .gg-sha { font-family: var(--dt-font-mono, monospace); }
 
+/* Merge / octopus parent switcher — compact pills that wrap for 3+ parents. */
+.gg-parent-compare {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-wrap: wrap;
+  min-width: 0;
+  margin-top: 0.625rem;
+  font-size: 0.6875rem;
+}
+.gg-parent-compare-label { color: var(--ui-text-tertiary); flex: none; }
+.gg-parent-pills { display: flex; flex-wrap: wrap; gap: 0.25rem; min-width: 0; }
+.gg-parent-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  font-family: var(--dt-font-mono, monospace);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  padding: 0.0625rem 0.375rem;
+  border: 1px solid var(--ui-stroke-secondary);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ui-text-tertiary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.gg-parent-pill:hover {
+  color: var(--ui-text-primary);
+  border-color: color-mix(in srgb, var(--ui-accent) 45%, var(--ui-stroke-secondary));
+}
+.gg-parent-pill bdi { overflow: hidden; text-overflow: ellipsis; }
+.gg-parent-pill.gg-view-btn-on {
+  background: var(--ui-bg-tertiary);
+  border-color: var(--ui-accent);
+  color: var(--ui-text-primary);
+}
+
 .gg-files-head {
   display: flex;
   align-items: center;
@@ -231,6 +270,13 @@ html[dir='rtl'] .gg-view-btn:last-child { border-radius: 3px 0 0 3px; border-inl
   padding: 0.125rem 0.25rem;
   border-radius: 3px;
   cursor: pointer;
+  /* it is a <button>: strip the UA chrome so it looks like a plain row */
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
   font-size: 0.75rem;
   min-width: 0;
 }
@@ -265,6 +311,33 @@ html[dir='rtl'] .gg-view-btn:last-child { border-radius: 3px 0 0 3px; border-inl
   white-space: pre;
   margin-top: 0.5rem;
 }
+
+/* Header above the diff: back link + file path, then (merges only) the
+   parent switcher. */
+.gg-diff-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+  margin-bottom: 0.25rem;
+}
+.gg-diff-head-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.gg-diff-file {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--dt-font-mono, monospace);
+  font-size: 0.75rem;
+  color: var(--ui-text-secondary);
+}
+.gg-diff-head .gg-parent-compare { margin-top: 0; }
 .gg-diff-line { min-width: max-content; padding-inline: 0.25rem; }
 .gg-diff-add { background: var(--ui-diff-add-background); color: var(--ui-diff-add-foreground); }
 .gg-diff-del { background: var(--ui-diff-remove-background); color: var(--ui-diff-remove-foreground); }
@@ -306,6 +379,13 @@ html[dir='rtl'] .gg-view-btn:last-child { border-radius: 3px 0 0 3px; border-inl
   align-items: center;
   height: 24px;
   cursor: default;
+  /* it is a <button>: strip the UA chrome so it looks like a plain row */
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
 }
 .gg-prow:hover { background: var(--ui-row-hover-background); }
 .gg-prow-graph { flex: none; overflow: hidden; }

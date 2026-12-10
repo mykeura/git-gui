@@ -92,6 +92,81 @@ def empty_repo(tmp_path: Path) -> Path:
     return r
 
 
+@pytest.fixture()
+def merge_repo(tmp_path: Path) -> Path:
+    """Two-parent merge where each side contributes a distinct file:
+    diffing against parent 1 shows ``side.txt``, against parent 2 ``main.txt``."""
+    r = tmp_path / "merge"
+    r.mkdir()
+    git(r, "init", "-b", "main")
+    write(r, "base.txt", "base\n")
+    git(r, "add", "-A")
+    git(r, "commit", "-m", "base commit")
+
+    git(r, "checkout", "-b", "side")
+    write(r, "side.txt", "from side\n")
+    git(r, "add", "-A")
+    git(r, "commit", "-m", "side work")
+
+    git(r, "checkout", "main")
+    write(r, "main.txt", "from main\n")
+    git(r, "add", "-A")
+    git(r, "commit", "-m", "main work")
+    git(r, "merge", "--no-ff", "-m", "merge side into main", "side")
+    return r
+
+
+@pytest.fixture()
+def octopus_repo(tmp_path: Path) -> Path:
+    """Three-parent octopus merge: main's own commit plus two side branches,
+    each adding one distinct file."""
+    r = tmp_path / "octopus"
+    r.mkdir()
+    git(r, "init", "-b", "main")
+    write(r, "base.txt", "base\n")
+    git(r, "add", "-A")
+    git(r, "commit", "-m", "base commit")
+    write(r, "main.txt", "from main\n")
+    git(r, "add", "-A")
+    git(r, "commit", "-m", "main work")
+
+    git(r, "checkout", "-b", "one")
+    write(r, "one.txt", "from one\n")
+    git(r, "add", "-A")
+    git(r, "commit", "-m", "one work")
+
+    git(r, "checkout", "-b", "two", "main")
+    write(r, "two.txt", "from two\n")
+    git(r, "add", "-A")
+    git(r, "commit", "-m", "two work")
+
+    git(r, "checkout", "main")
+    git(r, "merge", "--no-ff", "-m", "octopus merge", "one", "two")
+    return r
+
+
+def parent_shas(repo: Path, rev: str = "HEAD") -> list[str]:
+    return git(repo, "show", "-s", "--format=%P", rev).split()
+
+
+def get_commit(repo: Path, sha: str, parent: str | None = None):
+    params = {"cwd": str(repo), "sha": sha}
+    if parent is not None:  # keep "" / " " so they reach the endpoint
+        params["parent"] = parent
+    return client.get("/commit", params=params)
+
+
+def get_diff(repo: Path, sha: str, path: str, parent: str | None = None):
+    params = {"cwd": str(repo), "sha": sha, "path": path}
+    if parent is not None:
+        params["parent"] = parent
+    return client.get("/diff", params=params)
+
+
+def changed_paths(body: dict) -> set[str]:
+    return {f["path"] for f in body["files"]}
+
+
 def detail(resp) -> dict:
     body = resp.json()["detail"]
     assert isinstance(body, dict) and "code" in body
@@ -317,6 +392,221 @@ def test_diff_dash_path_rejected(repo: Path):
     resp = client.get("/diff", params={"cwd": str(repo), "sha": head, "path": "-foo"})
     assert resp.status_code == 400
     assert detail(resp)["code"] == "bad_request"
+
+
+# --- selectable merge parent ------------------------------------------------
+
+
+def test_diff_tree_accepts_no_textconv_flag(repo: Path):
+    """``--no-textconv`` must be a valid ``diff-tree`` option (else git exits
+    non-zero and ``_run_git`` raises ``git_failed``)."""
+    head = git(repo, "rev-parse", "HEAD")
+    root_sha = git(repo, "rev-list", "--max-parents=0", "HEAD").splitlines()[0]
+
+    from_parent = plugin_api._diff_tree(str(repo), head, root_sha, ["--name-status"])
+    assert "moved.txt" in from_parent and "obsolete.txt" in from_parent
+
+    from_root = plugin_api._diff_tree(str(repo), root_sha, None, ["--name-status"])
+    assert "a.txt" in from_root and "obsolete.txt" in from_root
+
+
+def test_diff_disables_textconv_helpers(merge_repo: Path, tmp_path: Path):
+    """A configured textconv driver must never run behind ``/diff``."""
+    helper = tmp_path / "textconv.sh"
+    helper.write_text("#!/bin/sh\nprintf 'CONVERTED\\n'\n")
+    helper.chmod(0o755)
+    git(merge_repo, "config", "diff.fake.textconv", str(helper))
+    write(merge_repo, ".gitattributes", "*.txt diff=fake\n")
+
+    head = git(merge_repo, "rev-parse", "HEAD")
+    body = get_diff(merge_repo, head, "side.txt", "1").json()
+    assert body["binary"] is False and body["empty"] is False
+    assert "CONVERTED" not in body["diff"]
+    assert "+from side" in body["diff"]
+
+
+def test_commit_merge_default_is_first_parent(merge_repo: Path):
+    head = git(merge_repo, "rev-parse", "HEAD")
+    p1, p2 = parent_shas(merge_repo)
+
+    body = get_commit(merge_repo, head).json()
+    assert body["parents"] == [p1, p2]
+    assert body["parent"] == p1
+    assert body["parentIndex"] == 1
+    assert changed_paths(body) == {"side.txt"}
+    assert {f["path"]: f["status"] for f in body["files"]} == {"side.txt": "A"}
+
+
+def test_commit_merge_parent_index_selects_file_list(merge_repo: Path):
+    head = git(merge_repo, "rev-parse", "HEAD")
+    p1, p2 = parent_shas(merge_repo)
+    default = get_commit(merge_repo, head).json()
+
+    first = get_commit(merge_repo, head, "1").json()
+    assert first["parent"] == p1 and first["parentIndex"] == 1
+    assert changed_paths(first) == {"side.txt"}
+    assert first["files"] == default["files"]
+
+    second = get_commit(merge_repo, head, "2").json()
+    assert second["parent"] == p2 and second["parentIndex"] == 2
+    assert changed_paths(second) == {"main.txt"}
+    assert {f["path"]: f["status"] for f in second["files"]} == {"main.txt": "A"}
+
+
+def test_commit_merge_parent_by_full_and_abbreviated_sha(merge_repo: Path):
+    head = git(merge_repo, "rev-parse", "HEAD")
+    p2 = parent_shas(merge_repo)[1]
+
+    by_full = get_commit(merge_repo, head, p2).json()
+    assert by_full["parent"] == p2 and by_full["parentIndex"] == 2
+    assert changed_paths(by_full) == {"main.txt"}
+
+    for abbrev in (p2[:8], p2[:12]):
+        body = get_commit(merge_repo, head, abbrev).json()
+        assert body["parent"] == p2 and body["parentIndex"] == 2
+        assert body["files"] == by_full["files"]
+
+
+def test_diff_merge_default_matches_first_parent(merge_repo: Path):
+    head = git(merge_repo, "rev-parse", "HEAD")
+    default = get_diff(merge_repo, head, "side.txt").json()
+    explicit = get_diff(merge_repo, head, "side.txt", "1").json()
+    assert default["parent"] == explicit["parent"] == parent_shas(merge_repo)[0]
+    assert default["parentIndex"] == 1
+    assert default["diff"] == explicit["diff"]
+    assert default["empty"] is False
+
+
+def test_diff_merge_parent_switching(merge_repo: Path):
+    head = git(merge_repo, "rev-parse", "HEAD")
+    p1, p2 = parent_shas(merge_repo)
+
+    first = get_diff(merge_repo, head, "side.txt", "1").json()
+    assert first["parent"] == p1 and first["parentIndex"] == 1
+    assert first["empty"] is False and first["binary"] is False
+    assert "+from side" in first["diff"]
+
+    # side.txt is exactly the file parent 2 introduced: no changes against it
+    second = get_diff(merge_repo, head, "side.txt", "2").json()
+    assert second["parent"] == p2 and second["parentIndex"] == 2
+    assert second["empty"] is True
+    assert second["diff"] == ""
+    assert second["binary"] is False and second["truncated"] is False
+
+    # mirrored: main.txt is unchanged against parent 1, changed against parent 2
+    mirror_first = get_diff(merge_repo, head, "main.txt", "1").json()
+    assert mirror_first["empty"] is True and mirror_first["diff"] == ""
+    mirror_second = get_diff(merge_repo, head, "main.txt", "2").json()
+    assert mirror_second["empty"] is False and "+from main" in mirror_second["diff"]
+
+
+def test_octopus_commit_parents(octopus_repo: Path):
+    head = git(octopus_repo, "rev-parse", "HEAD")
+    parents = parent_shas(octopus_repo)
+    assert len(parents) == 3
+
+    expected = {1: {"one.txt", "two.txt"}, 2: {"two.txt"}, 3: {"one.txt"}}
+    for idx, paths in expected.items():
+        body = get_commit(octopus_repo, head, str(idx)).json()
+        assert body["parent"] == parents[idx - 1]
+        assert body["parentIndex"] == idx
+        assert changed_paths(body) == paths
+
+    default = get_commit(octopus_repo, head).json()
+    assert default["parent"] == parents[0] and default["parentIndex"] == 1
+
+
+def test_octopus_diff_parents(octopus_repo: Path):
+    head = git(octopus_repo, "rev-parse", "HEAD")
+    parents = parent_shas(octopus_repo)
+
+    vs_first = get_diff(octopus_repo, head, "one.txt", "1").json()
+    assert vs_first["parent"] == parents[0] and vs_first["parentIndex"] == 1
+    assert vs_first["empty"] is False and "+from one" in vs_first["diff"]
+
+    # parent 2 is the branch that introduced one.txt
+    vs_second = get_diff(octopus_repo, head, "one.txt", "2").json()
+    assert vs_second["parent"] == parents[1] and vs_second["parentIndex"] == 2
+    assert vs_second["empty"] is True and vs_second["diff"] == ""
+
+    vs_third = get_diff(octopus_repo, head, "one.txt", "3").json()
+    assert vs_third["parent"] == parents[2] and vs_third["parentIndex"] == 3
+    assert vs_third["empty"] is False and "+from one" in vs_third["diff"]
+
+
+def test_commit_root_reports_no_parent(repo: Path):
+    root_sha = git(repo, "rev-list", "--max-parents=0", "HEAD").splitlines()[0]
+    body = get_commit(repo, root_sha).json()
+    assert body["parents"] == []
+    assert body["parent"] is None and body["parentIndex"] is None
+
+
+def test_commit_root_rejects_explicit_parent(repo: Path):
+    root_sha = git(repo, "rev-list", "--max-parents=0", "HEAD").splitlines()[0]
+    resp = get_commit(repo, root_sha, "1")
+    assert resp.status_code == 400
+    assert detail(resp)["code"] == "bad_request"
+    assert "root commit" in detail(resp)["message"]
+
+
+def test_diff_root_reports_no_parent(repo: Path):
+    root_sha = git(repo, "rev-list", "--max-parents=0", "HEAD").splitlines()[0]
+    body = get_diff(repo, root_sha, "a.txt").json()
+    assert body["parent"] is None and body["parentIndex"] is None
+    assert body["empty"] is False and "+alpha" in body["diff"]
+
+
+def test_diff_root_rejects_explicit_parent(repo: Path):
+    root_sha = git(repo, "rev-list", "--max-parents=0", "HEAD").splitlines()[0]
+    resp = get_diff(repo, root_sha, "a.txt", "1")
+    assert resp.status_code == 400
+    assert detail(resp)["code"] == "bad_request"
+
+
+@pytest.mark.parametrize("parent", ["0", "-1", "3", "", " ", "HEAD~1", "deadbeef" * 5])
+def test_commit_invalid_parent_rejected(merge_repo: Path, parent: str):
+    head = git(merge_repo, "rev-parse", "HEAD")
+    resp = get_commit(merge_repo, head, parent)
+    assert resp.status_code == 400
+    assert detail(resp)["code"] == "bad_request"
+
+
+@pytest.mark.parametrize("parent", ["0", "-1", "3", "", " ", "HEAD~1", "deadbeef" * 5])
+def test_diff_invalid_parent_rejected(merge_repo: Path, parent: str):
+    head = git(merge_repo, "rev-parse", "HEAD")
+    resp = get_diff(merge_repo, head, "side.txt", parent)
+    assert resp.status_code == 400
+    assert detail(resp)["code"] == "bad_request"
+
+
+def test_parent_must_be_a_direct_parent(merge_repo: Path):
+    """A valid, existing commit that is merely an ancestor is not selectable."""
+    head = git(merge_repo, "rev-parse", "HEAD")
+    root_sha = git(merge_repo, "rev-list", "--max-parents=0", "HEAD").splitlines()[0]
+
+    for resp in (
+        get_commit(merge_repo, head, root_sha),
+        get_commit(merge_repo, head, root_sha[:8]),
+        get_diff(merge_repo, head, "base.txt", root_sha),
+    ):
+        assert resp.status_code == 400
+        assert detail(resp)["code"] == "bad_request"
+        assert "not a parent" in detail(resp)["message"]
+
+
+def test_parent_index_out_of_range_reports_index(merge_repo: Path):
+    head = git(merge_repo, "rev-parse", "HEAD")
+    body = detail(get_commit(merge_repo, head, "3"))
+    assert body["message"] == "parent index out of range: 3"
+
+
+def test_empty_parent_reports_invalid(merge_repo: Path):
+    head = git(merge_repo, "rev-parse", "HEAD")
+    for value in ("", "   "):
+        assert detail(get_commit(merge_repo, head, value))["message"] == "invalid parent"
+
+
+# --- git env ----------------------------------------------------------------
 
 
 def test_git_env_is_allowlisted(monkeypatch):

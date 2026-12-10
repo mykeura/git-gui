@@ -55,10 +55,13 @@ async function call(path) {
 }
 var getRepo = (cwd) => call(`/repo?cwd=${enc(cwd)}`);
 var getGraph = (cwd, skip = 0, limit = 500) => call(`/graph?cwd=${enc(cwd)}&skip=${skip}&limit=${limit}`);
-var getCommit = (cwd, sha) => call(`/commit?cwd=${enc(cwd)}&sha=${enc(sha)}`);
-var getDiff = (cwd, sha, path) => call(`/diff?cwd=${enc(cwd)}&sha=${enc(sha)}&path=${enc(path)}`);
+var parentQuery = (parent) => parent ? `&parent=${enc(parent)}` : "";
+var getCommit = (cwd, sha, parent = null) => call(`/commit?cwd=${enc(cwd)}&sha=${enc(sha)}${parentQuery(parent)}`);
+var getDiff = (cwd, sha, path, parent = null) => call(`/diff?cwd=${enc(cwd)}&sha=${enc(sha)}&path=${enc(path)}${parentQuery(parent)}`);
 
 // desktop-src/i18n.js
+var PLURAL_RU = new Intl.PluralRules("ru");
+var PLURAL_AR = new Intl.PluralRules("ar");
 var LOCALES = {
   en: {
     chip: {
@@ -86,7 +89,10 @@ var LOCALES = {
       treeView: "Tree",
       back: "Back",
       binary: "Binary file \u2014 no diff to show",
-      truncated: "Diff truncated at 256 KB"
+      truncated: "Diff truncated at 256 KB",
+      compareTo: "Compare to",
+      parentLabel: (n) => `Parent ${n}`,
+      noChangesForParent: "No changes against this parent"
     },
     refs: {
       more: (n) => `+${n}`
@@ -154,7 +160,10 @@ var LOCALES = {
       treeView: "\xC1rbol",
       back: "Volver",
       binary: "Archivo binario \u2014 sin diff que mostrar",
-      truncated: "Diff truncado a 256 KB"
+      truncated: "Diff truncado a 256 KB",
+      compareTo: "Comparar con",
+      parentLabel: (n) => `Padre ${n}`,
+      noChangesForParent: "Sin cambios respecto a este padre"
     },
     refs: {
       more: (n) => `+${n}`
@@ -222,7 +231,10 @@ var LOCALES = {
       treeView: "Arbre",
       back: "Retour",
       binary: "Fichier binaire \u2014 pas de diff \xE0 afficher",
-      truncated: "Diff tronqu\xE9 \xE0 256 Ko"
+      truncated: "Diff tronqu\xE9 \xE0 256 Ko",
+      compareTo: "Comparer \xE0",
+      parentLabel: (n) => `Parent ${n}`,
+      noChangesForParent: "Aucune modification par rapport \xE0 ce parent"
     },
     refs: {
       more: (n) => `+${n}`
@@ -290,7 +302,10 @@ var LOCALES = {
       treeView: "Baum",
       back: "Zur\xFCck",
       binary: "Bin\xE4rdatei \u2014 kein Diff verf\xFCgbar",
-      truncated: "Diff auf 256 KB gek\xFCrzt"
+      truncated: "Diff auf 256 KB gek\xFCrzt",
+      compareTo: "Vergleichen mit",
+      parentLabel: (n) => `Elternteil ${n}`,
+      noChangesForParent: "Keine \xC4nderungen gegen\xFCber diesem Elternteil"
     },
     refs: {
       more: (n) => `+${n}`
@@ -354,14 +369,17 @@ var LOCALES = {
       parents: "\u0420\u043E\u0434\u0438\u0442\u0435\u043B\u0438",
       noSelection: "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043A\u043E\u043C\u043C\u0438\u0442, \u0447\u0442\u043E\u0431\u044B \u0443\u0432\u0438\u0434\u0435\u0442\u044C \u0434\u0435\u0442\u0430\u043B\u0438",
       filesChanged: (n) => {
-        const r = new Intl.PluralRules("ru").select(n);
+        const r = PLURAL_RU.select(n);
         return `${n} ${r === "one" ? "\u0444\u0430\u0439\u043B \u0438\u0437\u043C\u0435\u043D\u0451\u043D" : r === "few" ? "\u0444\u0430\u0439\u043B\u0430 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u043E" : "\u0444\u0430\u0439\u043B\u043E\u0432 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u043E"}`;
       },
       pathView: "\u041F\u0443\u0442\u044C",
       treeView: "\u0414\u0435\u0440\u0435\u0432\u043E",
       back: "\u041D\u0430\u0437\u0430\u0434",
       binary: "\u0414\u0432\u043E\u0438\u0447\u043D\u044B\u0439 \u0444\u0430\u0439\u043B \u2014 diff \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D",
-      truncated: "Diff \u043E\u0431\u0440\u0435\u0437\u0430\u043D \u0434\u043E 256 \u041A\u0411"
+      truncated: "Diff \u043E\u0431\u0440\u0435\u0437\u0430\u043D \u0434\u043E 256 \u041A\u0411",
+      compareTo: "\u0421\u0440\u0430\u0432\u043D\u0438\u0442\u044C \u0441",
+      parentLabel: (n) => `\u0420\u043E\u0434\u0438\u0442\u0435\u043B\u044C ${n}`,
+      noChangesForParent: "\u041D\u0435\u0442 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u0439 \u043E\u0442\u043D\u043E\u0441\u0438\u0442\u0435\u043B\u044C\u043D\u043E \u044D\u0442\u043E\u0433\u043E \u0440\u043E\u0434\u0438\u0442\u0435\u043B\u044F"
     },
     refs: {
       more: (n) => `+${n}`
@@ -434,7 +452,10 @@ var LOCALES = {
       treeView: "\u30C4\u30EA\u30FC",
       back: "\u623B\u308B",
       binary: "\u30D0\u30A4\u30CA\u30EA\u30D5\u30A1\u30A4\u30EB \u2014 diff \u306F\u3042\u308A\u307E\u305B\u3093",
-      truncated: "diff \u306F 256 KB \u3067\u5207\u308A\u6368\u3066\u3089\u308C\u307E\u3057\u305F"
+      truncated: "diff \u306F 256 KB \u3067\u5207\u308A\u6368\u3066\u3089\u308C\u307E\u3057\u305F",
+      compareTo: "\u6BD4\u8F03\u5BFE\u8C61",
+      parentLabel: (n) => `\u89AA ${n}`,
+      noChangesForParent: "\u3053\u306E\u89AA\u30B3\u30DF\u30C3\u30C8\u3068\u306E\u5DEE\u5206\u306F\u3042\u308A\u307E\u305B\u3093"
     },
     refs: {
       more: (n) => `+${n}`
@@ -502,7 +523,10 @@ var LOCALES = {
       treeView: "\u6811",
       back: "\u8FD4\u56DE",
       binary: "\u4E8C\u8FDB\u5236\u6587\u4EF6\u2014\u65E0\u53EF\u663E\u793A\u7684\u5DEE\u5F02",
-      truncated: "\u5DEE\u5F02\u5DF2\u622A\u65AD\u81F3 256 KB"
+      truncated: "\u5DEE\u5F02\u5DF2\u622A\u65AD\u81F3 256 KB",
+      compareTo: "\u5BF9\u6BD4",
+      parentLabel: (n) => `\u7236\u8282\u70B9 ${n}`,
+      noChangesForParent: "\u4E0E\u6B64\u7236\u8282\u70B9\u76F8\u6BD4\u6CA1\u6709\u66F4\u6539"
     },
     refs: {
       more: (n) => `+${n}`
@@ -570,7 +594,10 @@ var LOCALES = {
       treeView: "\u6A39",
       back: "\u8FD4\u56DE",
       binary: "\u4E8C\u9032\u4F4D\u6A94\u6848\u2014\u7121\u53EF\u986F\u793A\u7684\u5DEE\u7570",
-      truncated: "\u5DEE\u7570\u5DF2\u622A\u65B7\u81F3 256 KB"
+      truncated: "\u5DEE\u7570\u5DF2\u622A\u65B7\u81F3 256 KB",
+      compareTo: "\u5C0D\u6BD4",
+      parentLabel: (n) => `\u7236\u7BC0\u9EDE ${n}`,
+      noChangesForParent: "\u8207\u6B64\u7236\u7BC0\u9EDE\u76F8\u6BD4\u6C92\u6709\u8B8A\u66F4"
     },
     refs: {
       more: (n) => `+${n}`
@@ -634,14 +661,17 @@ var LOCALES = {
       parents: "\u0627\u0644\u0622\u0628\u0627\u0621",
       noSelection: "\u0627\u062E\u062A\u0631 \u0627\u0644\u062A\u0632\u0627\u0645\u0627\u064B \u0644\u0639\u0631\u0636 \u062A\u0641\u0627\u0635\u064A\u0644\u0647",
       filesChanged: (n) => {
-        const r = new Intl.PluralRules("ar").select(n);
+        const r = PLURAL_AR.select(n);
         return r === "zero" ? "\u0644\u0627 \u0645\u0644\u0641\u0627\u062A \u0645\u0639\u062F\u0644\u0629" : r === "one" ? "\u0645\u0644\u0641 \u0648\u0627\u062D\u062F \u0645\u0639\u062F\u0644" : r === "two" ? "\u0645\u0644\u0641\u0627\u0646 \u0645\u0639\u062F\u0644\u0627\u0646" : `${n} \u0645\u0644\u0641\u0627\u062A \u0645\u0639\u062F\u0644\u0629`;
       },
       pathView: "\u0645\u0633\u0627\u0631",
       treeView: "\u0634\u062C\u0631\u0629",
       back: "\u0631\u062C\u0648\u0639",
       binary: "\u0645\u0644\u0641 \u062B\u0646\u0627\u0626\u064A \u2014 \u0644\u0627 diff \u0644\u0644\u0639\u0631\u0636",
-      truncated: "\u062A\u0645 \u0627\u0642\u062A\u0637\u0627\u0639 diff \u0639\u0646\u062F 256 \u0643\u064A\u0644\u0648\u0628\u0627\u064A\u062A"
+      truncated: "\u062A\u0645 \u0627\u0642\u062A\u0637\u0627\u0639 diff \u0639\u0646\u062F 256 \u0643\u064A\u0644\u0648\u0628\u0627\u064A\u062A",
+      compareTo: "\u0645\u0642\u0627\u0631\u0646\u0629 \u0645\u0639",
+      parentLabel: (n) => `\u0627\u0644\u0623\u0628 ${n}`,
+      noChangesForParent: "\u0644\u0627 \u062A\u0648\u062C\u062F \u062A\u063A\u064A\u064A\u0631\u0627\u062A \u0645\u0642\u0627\u0631\u0646\u0629 \u0628\u0647\u0630\u0627 \u0627\u0644\u0623\u0628"
     },
     refs: {
       more: (n) => `+${n}`
@@ -770,6 +800,7 @@ var $colWidths = atom({ refs: 220, graph: null, drawer: 380 });
 var $fileView = atom("path");
 var $showRemotes = atom(true);
 var $drawerView = atom("files");
+var $compareParent = atom(null);
 var storage = null;
 var PERSIST = {
   colWidths: $colWidths,
@@ -805,7 +836,11 @@ var setColWidth = (col, px) => {
 var selectCommit = (sha) => {
   $selectedSha.set(sha);
   $drawerView.set("files");
+  $compareParent.set(null);
   if (sha) setDrawerOpen(true);
+};
+var setCompareParent = (parent) => {
+  $compareParent.set(parent || null);
 };
 var $scrollToSha = atom(null);
 var scrollToCommit = (sha) => {
@@ -816,7 +851,37 @@ var scrollToCommit = (sha) => {
 // desktop-src/detail-drawer.jsx
 import { Fragment as Fragment2, jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
 var short = (sha) => sha.slice(0, 8);
+function ParentSwitcher({ parents, activeParent, onSelect, t }) {
+  if (!parents || parents.length < 2) return null;
+  return /* @__PURE__ */ jsxs2("div", { className: "gg-parent-compare", children: [
+    /* @__PURE__ */ jsx2("span", { className: "gg-parent-compare-label", children: t("drawer.compareTo") }),
+    /* @__PURE__ */ jsx2("span", { className: "gg-parent-pills", children: parents.map((p, i) => /* @__PURE__ */ jsxs2(
+      "button",
+      {
+        className: `gg-parent-pill${activeParent === p ? " gg-view-btn-on" : ""}`,
+        onClick: () => onSelect(i === 0 ? null : p),
+        "aria-pressed": activeParent === p,
+        title: `${t("drawer.parentLabel", i + 1)} (${p})`,
+        type: "button",
+        children: [
+          `#${i + 1} `,
+          /* @__PURE__ */ jsx2("bdi", { children: short(p) })
+        ]
+      },
+      p
+    )) })
+  ] });
+}
 var STATUS_LABEL = { A: "added", M: "modified", D: "deleted", R: "renamed", C: "copied", T: "type-changed" };
+var dateFormatters = /* @__PURE__ */ new Map();
+function formatDateTime(locale, ms) {
+  let fmt = dateFormatters.get(locale);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+    dateFormatters.set(locale, fmt);
+  }
+  return fmt.format(ms);
+}
 function PersonLine({ label, person, locale, t }) {
   if (!person) return null;
   return /* @__PURE__ */ jsxs2("div", { className: "gg-meta-row", children: [
@@ -830,7 +895,7 @@ function PersonLine({ label, person, locale, t }) {
         ">"
       ] }),
       " \xB7 ",
-      new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(person.timestamp * 1e3)
+      formatDateTime(locale, person.timestamp * 1e3)
     ] })
   ] });
 }
@@ -838,7 +903,7 @@ function FileRow({ file, depth, onOpen }) {
   const slash = file.path.lastIndexOf("/");
   const dir = slash >= 0 ? file.path.slice(0, slash + 1) : "";
   const base = slash >= 0 ? file.path.slice(slash + 1) : file.path;
-  return /* @__PURE__ */ jsxs2("div", { className: "gg-file", onClick: () => onOpen(file), role: "button", tabIndex: -1, children: [
+  return /* @__PURE__ */ jsxs2("button", { className: "gg-file", onClick: () => onOpen(file), type: "button", children: [
     depth ? /* @__PURE__ */ jsx2("span", { className: "gg-tree-indent", style: { width: depth * 12 } }) : null,
     /* @__PURE__ */ jsx2("span", { className: `gg-file-status gg-file-status-${file.status}`, title: STATUS_LABEL[file.status] ?? file.status, children: file.status }),
     /* @__PURE__ */ jsxs2("span", { className: "gg-file-path", title: file.oldPath ? `${file.oldPath} \u2192 ${file.path}` : file.path, children: [
@@ -876,21 +941,22 @@ function treeRows(files) {
     node.files.push(f);
   }
   const rows = [];
-  const walk = (node, depth) => {
+  const walk = (node, depth, prefix) => {
     for (const name of [...node.dirs.keys()].sort()) {
-      rows.push({ dir: name, depth });
-      walk(node.dirs.get(name), depth + 1);
+      const path = prefix ? `${prefix}/${name}` : name;
+      rows.push({ dir: name, depth, path });
+      walk(node.dirs.get(name), depth + 1, path);
     }
     for (const f of node.files) rows.push({ file: f, depth });
   };
-  walk(root, 0);
+  walk(root, 0, "");
   return rows;
 }
-function DiffView({ cwd, sha, path }) {
+function DiffView({ cwd, sha, path, parent }) {
   const t = usePluginI18n("git-gui");
   const { data, isPending, isError, error, refetch } = useQuery({
-    queryKey: ["git-gui", "diff", cwd, sha, path],
-    queryFn: () => getDiff(cwd, sha, path)
+    queryKey: ["git-gui", "diff", cwd, sha, path, parent],
+    queryFn: () => getDiff(cwd, sha, path, parent)
   });
   if (isPending) {
     return /* @__PURE__ */ jsx2("div", { className: "gg-gate", children: /* @__PURE__ */ jsx2(GlyphSpinner, {}) });
@@ -905,6 +971,9 @@ function DiffView({ cwd, sha, path }) {
   if (data.binary) {
     return /* @__PURE__ */ jsx2("div", { className: "gg-diff-notice", children: t("drawer.binary") });
   }
+  if (data.empty || !data.diff) {
+    return /* @__PURE__ */ jsx2("div", { className: "gg-diff-notice", children: t("drawer.noChangesForParent") });
+  }
   const lines = (data.diff || "").split("\n");
   return /* @__PURE__ */ jsxs2("div", { className: "gg-diff", children: [
     data.truncated ? /* @__PURE__ */ jsx2("div", { className: "gg-diff-notice", children: t("drawer.truncated") }) : null,
@@ -914,6 +983,140 @@ function DiffView({ cwd, sha, path }) {
     })
   ] });
 }
+function FilesHeader({ files, fileView, t }) {
+  const adds = files.reduce((s, f) => s + (f.additions ?? 0), 0);
+  const dels = files.reduce((s, f) => s + (f.deletions ?? 0), 0);
+  return /* @__PURE__ */ jsxs2("div", { className: "gg-files-head", children: [
+    /* @__PURE__ */ jsxs2("span", { className: "gg-files-count", children: [
+      t("drawer.filesChanged", files.length),
+      adds || dels ? ` \xB7 ` : "",
+      adds ? /* @__PURE__ */ jsxs2("span", { className: "gg-file-add", children: [
+        "+",
+        adds
+      ] }) : "",
+      dels ? /* @__PURE__ */ jsxs2("span", { className: "gg-file-del", children: [
+        " \u2212",
+        dels
+      ] }) : ""
+    ] }),
+    /* @__PURE__ */ jsxs2("span", { className: "gg-view-toggle", children: [
+      /* @__PURE__ */ jsx2(
+        "button",
+        {
+          className: `gg-view-btn${fileView === "path" ? " gg-view-btn-on" : ""}`,
+          onClick: () => setFileView("path"),
+          type: "button",
+          children: t("drawer.pathView")
+        }
+      ),
+      /* @__PURE__ */ jsx2(
+        "button",
+        {
+          className: `gg-view-btn${fileView === "tree" ? " gg-view-btn-on" : ""}`,
+          onClick: () => setFileView("tree"),
+          type: "button",
+          children: t("drawer.treeView")
+        }
+      )
+    ] })
+  ] });
+}
+function FileList({ files, rows, fileView }) {
+  const onOpen = (f) => $drawerView.set({ diff: f.path });
+  return /* @__PURE__ */ jsx2("div", { children: fileView === "path" ? files.map((f) => /* @__PURE__ */ jsx2(FileRow, { file: f, onOpen }, f.path)) : (rows ?? []).map(
+    (r) => r.dir ? /* @__PURE__ */ jsxs2("div", { className: "gg-file gg-file-dir", children: [
+      /* @__PURE__ */ jsx2("span", { className: "gg-tree-indent", style: { width: r.depth * 12 } }),
+      /* @__PURE__ */ jsx2(Codicon2, { name: "folder", size: "0.75rem" }),
+      " ",
+      r.dir
+    ] }, `d:${r.path}`) : /* @__PURE__ */ jsx2(FileRow, { file: r.file, depth: r.depth, onOpen }, r.file.path)
+  ) });
+}
+function CommitSummary({ commit, compareParents, activeParent, fileView, rows, locale, t }) {
+  const files = commit.files ?? [];
+  const samePerson = commit.author.name === commit.committer.name && commit.author.email === commit.committer.email && commit.author.timestamp === commit.committer.timestamp;
+  return /* @__PURE__ */ jsxs2(Fragment2, { children: [
+    /* @__PURE__ */ jsx2("div", { className: "gg-subject", children: commit.subject }),
+    commit.body ? /* @__PURE__ */ jsx2("div", { className: "gg-bodytext", children: commit.body }) : null,
+    /* @__PURE__ */ jsxs2("div", { className: "gg-meta", children: [
+      /* @__PURE__ */ jsx2(PersonLine, { label: t("drawer.author"), person: commit.author, locale, t }),
+      samePerson ? null : /* @__PURE__ */ jsx2(PersonLine, { label: t("drawer.committer"), person: commit.committer, locale, t }),
+      commit.parents.length ? /* @__PURE__ */ jsxs2("div", { className: "gg-meta-row", children: [
+        /* @__PURE__ */ jsx2("span", { className: "gg-meta-label", children: t("drawer.parents") }),
+        /* @__PURE__ */ jsx2("span", { className: "gg-parents", children: commit.parents.map((p) => /* @__PURE__ */ jsx2("button", { className: "gg-parent-link", onClick: () => scrollToCommit(p), type: "button", children: /* @__PURE__ */ jsx2("bdi", { children: short(p) }) }, p)) })
+      ] }) : null
+    ] }),
+    compareParents.length > 1 ? /* @__PURE__ */ jsx2(
+      ParentSwitcher,
+      {
+        parents: compareParents,
+        activeParent,
+        onSelect: setCompareParent,
+        t
+      }
+    ) : null,
+    /* @__PURE__ */ jsx2(FilesHeader, { files, fileView, t }),
+    /* @__PURE__ */ jsx2(FileList, { files, rows, fileView })
+  ] });
+}
+function DiffPane({ cwd, sha, view, compareParents, activeParent, compareParent, t }) {
+  return /* @__PURE__ */ jsxs2(Fragment2, { children: [
+    /* @__PURE__ */ jsxs2("div", { className: "gg-diff-head", children: [
+      /* @__PURE__ */ jsxs2("div", { className: "gg-diff-head-row", children: [
+        /* @__PURE__ */ jsxs2(
+          "button",
+          {
+            className: "gg-parent-link",
+            onClick: () => $drawerView.set("files"),
+            type: "button",
+            children: [
+              "\u2190 ",
+              t("drawer.back")
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsx2("span", { className: "gg-diff-file", title: view.diff, children: /* @__PURE__ */ jsx2("bdi", { children: view.diff }) })
+      ] }),
+      compareParents.length > 1 ? /* @__PURE__ */ jsx2(
+        ParentSwitcher,
+        {
+          parents: compareParents,
+          activeParent,
+          onSelect: setCompareParent,
+          t
+        }
+      ) : null
+    ] }),
+    /* @__PURE__ */ jsx2(DiffView, { cwd, sha, path: view.diff, parent: compareParent })
+  ] });
+}
+function ErrorNotice({ message, onRetry, t }) {
+  return /* @__PURE__ */ jsxs2("div", { className: "gg-diff-notice", children: [
+    message || t("state.error.title"),
+    " ",
+    /* @__PURE__ */ jsx2("button", { className: "gg-parent-link", onClick: onRetry, type: "button", children: t("state.retry") })
+  ] });
+}
+function DrawerHead({ sha, t }) {
+  const [copied, setCopied] = useState(false);
+  const onCopy = () => {
+    copyText(sha).then((ok) => {
+      if (ok !== false) {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      }
+    }).catch(() => {
+    });
+  };
+  return /* @__PURE__ */ jsxs2("div", { className: "gg-drawer-head", children: [
+    /* @__PURE__ */ jsxs2("span", { className: "gg-drawer-title", children: [
+      sha ? `${t("drawer.title")} ` : t("drawer.title"),
+      sha ? /* @__PURE__ */ jsx2("span", { className: "gg-sha", children: /* @__PURE__ */ jsx2("bdi", { children: short(sha) }) }) : null
+    ] }),
+    sha ? /* @__PURE__ */ jsx2(Tip2, { label: copied ? t("drawer.copied") : t("drawer.copySha"), children: /* @__PURE__ */ jsx2("button", { className: "gg-icon-btn", onClick: onCopy, type: "button", children: /* @__PURE__ */ jsx2(Codicon2, { name: copied ? "check" : "copy", size: "0.8rem" }) }) }) : null,
+    /* @__PURE__ */ jsx2(Tip2, { label: t("drawer.close"), children: /* @__PURE__ */ jsx2("button", { className: "gg-icon-btn", onClick: () => setDrawerOpen(false), type: "button", children: /* @__PURE__ */ jsx2(Codicon2, { name: "chevron-right", size: "0.8rem" }) }) })
+  ] });
+}
 function DetailDrawer({ cwd }) {
   const t = usePluginI18n("git-gui");
   const { locale } = useI18n();
@@ -921,12 +1124,18 @@ function DetailDrawer({ cwd }) {
   const open = useValue($drawerOpen);
   const view = useValue($drawerView);
   const fileView = useValue($fileView);
-  const [copied, setCopied] = useState(false);
+  const compareParent = useValue($compareParent);
   const { data: commit, isPending, isError, error, refetch } = useQuery({
-    queryKey: ["git-gui", "commit", cwd, sha],
-    queryFn: () => getCommit(cwd, sha),
-    enabled: Boolean(sha)
+    queryKey: ["git-gui", "commit", cwd, sha, compareParent],
+    queryFn: () => getCommit(cwd, sha, compareParent),
+    enabled: Boolean(sha),
+    // Keep the previous commit's metadata/parents on screen while the
+    // file list re-fetches for a newly picked parent — same-commit only,
+    // so a commit switch never flashes the old commit.
+    placeholderData: (prev) => prev?.sha === sha ? prev : void 0
   });
+  const parents = commit?.parents ?? [];
+  const activeParent = compareParent ?? commit?.parent ?? parents[0] ?? null;
   const rows = useMemo(
     () => commit && fileView === "tree" ? treeRows(commit.files) : null,
     [commit, fileView]
@@ -935,103 +1144,38 @@ function DetailDrawer({ cwd }) {
   if (!sha) {
     body = /* @__PURE__ */ jsx2("div", { className: "gg-diff-notice", children: t("drawer.noSelection") });
   } else if (view !== "files") {
-    body = /* @__PURE__ */ jsxs2(Fragment2, { children: [
-      /* @__PURE__ */ jsxs2("button", { className: "gg-parent-link", onClick: () => $drawerView.set("files"), type: "button", children: [
-        "\u2190 ",
-        t("drawer.back")
-      ] }),
-      /* @__PURE__ */ jsx2(DiffView, { cwd, sha, path: view.diff })
-    ] });
+    body = /* @__PURE__ */ jsx2(
+      DiffPane,
+      {
+        cwd,
+        sha,
+        view,
+        compareParents: parents,
+        activeParent,
+        compareParent,
+        t
+      }
+    );
   } else if (isPending) {
     body = /* @__PURE__ */ jsx2("div", { className: "gg-gate", children: /* @__PURE__ */ jsx2(GlyphSpinner, {}) });
   } else if (isError) {
-    body = /* @__PURE__ */ jsxs2("div", { className: "gg-diff-notice", children: [
-      error?.message || t("state.error.title"),
-      " ",
-      /* @__PURE__ */ jsx2("button", { className: "gg-parent-link", onClick: () => refetch(), type: "button", children: t("state.retry") })
-    ] });
+    body = /* @__PURE__ */ jsx2(ErrorNotice, { message: error?.message, onRetry: refetch, t });
   } else {
-    const files = commit.files ?? [];
-    const adds = files.reduce((s, f) => s + (f.additions ?? 0), 0);
-    const dels = files.reduce((s, f) => s + (f.deletions ?? 0), 0);
-    const samePerson = commit.author.name === commit.committer.name && commit.author.email === commit.committer.email && commit.author.timestamp === commit.committer.timestamp;
-    body = /* @__PURE__ */ jsxs2(Fragment2, { children: [
-      /* @__PURE__ */ jsx2("div", { className: "gg-subject", children: commit.subject }),
-      commit.body ? /* @__PURE__ */ jsx2("div", { className: "gg-bodytext", children: commit.body }) : null,
-      /* @__PURE__ */ jsxs2("div", { className: "gg-meta", children: [
-        /* @__PURE__ */ jsx2(PersonLine, { label: t("drawer.author"), person: commit.author, locale, t }),
-        samePerson ? null : /* @__PURE__ */ jsx2(PersonLine, { label: t("drawer.committer"), person: commit.committer, locale, t }),
-        commit.parents.length ? /* @__PURE__ */ jsxs2("div", { className: "gg-meta-row", children: [
-          /* @__PURE__ */ jsx2("span", { className: "gg-meta-label", children: t("drawer.parents") }),
-          /* @__PURE__ */ jsx2("span", { className: "gg-parents", children: commit.parents.map((p) => /* @__PURE__ */ jsx2("button", { className: "gg-parent-link", onClick: () => scrollToCommit(p), type: "button", children: /* @__PURE__ */ jsx2("bdi", { children: short(p) }) }, p)) })
-        ] }) : null
-      ] }),
-      /* @__PURE__ */ jsxs2("div", { className: "gg-files-head", children: [
-        /* @__PURE__ */ jsxs2("span", { className: "gg-files-count", children: [
-          t("drawer.filesChanged", files.length),
-          adds || dels ? ` \xB7 ` : "",
-          adds ? /* @__PURE__ */ jsxs2("span", { className: "gg-file-add", children: [
-            "+",
-            adds
-          ] }) : "",
-          dels ? /* @__PURE__ */ jsxs2("span", { className: "gg-file-del", children: [
-            " \u2212",
-            dels
-          ] }) : ""
-        ] }),
-        /* @__PURE__ */ jsxs2("span", { className: "gg-view-toggle", children: [
-          /* @__PURE__ */ jsx2(
-            "button",
-            {
-              className: `gg-view-btn${fileView === "path" ? " gg-view-btn-on" : ""}`,
-              onClick: () => setFileView("path"),
-              type: "button",
-              children: t("drawer.pathView")
-            }
-          ),
-          /* @__PURE__ */ jsx2(
-            "button",
-            {
-              className: `gg-view-btn${fileView === "tree" ? " gg-view-btn-on" : ""}`,
-              onClick: () => setFileView("tree"),
-              type: "button",
-              children: t("drawer.treeView")
-            }
-          )
-        ] })
-      ] }),
-      /* @__PURE__ */ jsx2("div", { children: fileView === "path" ? files.map((f) => /* @__PURE__ */ jsx2(FileRow, { file: f, onOpen: (f2) => $drawerView.set({ diff: f2.path }) }, f.path)) : rows.map(
-        (r, i) => r.dir ? /* @__PURE__ */ jsxs2("div", { className: "gg-file gg-file-dir", children: [
-          /* @__PURE__ */ jsx2("span", { className: "gg-tree-indent", style: { width: r.depth * 12 } }),
-          /* @__PURE__ */ jsx2(Codicon2, { name: "folder", size: "0.75rem" }),
-          " ",
-          r.dir
-        ] }, `d${i}`) : /* @__PURE__ */ jsx2(FileRow, { file: r.file, depth: r.depth, onOpen: (f) => $drawerView.set({ diff: f.path }) }, r.file.path)
-      ) })
-    ] });
+    body = /* @__PURE__ */ jsx2(
+      CommitSummary,
+      {
+        commit,
+        compareParents: parents,
+        activeParent,
+        fileView,
+        rows,
+        locale,
+        t
+      }
+    );
   }
   return /* @__PURE__ */ jsxs2("div", { className: "gg-drawer", style: { width: "var(--gg-drawer-w, 380px)" }, children: [
-    /* @__PURE__ */ jsxs2("div", { className: "gg-drawer-head", children: [
-      /* @__PURE__ */ jsxs2("span", { className: "gg-drawer-title", children: [
-        sha ? `${t("drawer.title")} ` : t("drawer.title"),
-        sha ? /* @__PURE__ */ jsx2("span", { className: "gg-sha", children: /* @__PURE__ */ jsx2("bdi", { children: short(sha) }) }) : null
-      ] }),
-      sha ? /* @__PURE__ */ jsx2(Tip2, { label: copied ? t("drawer.copied") : t("drawer.copySha"), children: /* @__PURE__ */ jsx2(
-        "button",
-        {
-          className: "gg-icon-btn",
-          onClick: () => copyText(sha).then((ok) => {
-            if (ok !== false) {
-              setCopied(true);
-              setTimeout(() => setCopied(false), 1500);
-            }
-          }),
-          type: "button",
-          children: /* @__PURE__ */ jsx2(Codicon2, { name: copied ? "check" : "copy", size: "0.8rem" })
-        }
-      ) }) : null,
-      /* @__PURE__ */ jsx2(Tip2, { label: t("drawer.close"), children: /* @__PURE__ */ jsx2("button", { className: "gg-icon-btn", onClick: () => setDrawerOpen(false), type: "button", children: /* @__PURE__ */ jsx2(Codicon2, { name: "chevron-right", size: "0.8rem" }) }) })
-    ] }),
+    /* @__PURE__ */ jsx2(DrawerHead, { sha, t }),
     /* @__PURE__ */ jsx2("div", { className: "gg-drawer-body", children: body })
   ] });
 }
@@ -1085,32 +1229,26 @@ var PAD_X = 6;
 var laneColor = (i) => PROFILE_SWATCHES[(i + 8) % PROFILE_SWATCHES.length];
 var graphWidth = (maxLanes) => PAD_X * 2 + Math.max(1, maxLanes) * LANE_W;
 var laneX = (lane, laneW) => PAD_X + lane * laneW + laneW / 2;
+function renderEdge(e, row, x, mid, rowHeight) {
+  const stroke = laneColor(e.color);
+  if (e.type === "pass") {
+    return /* @__PURE__ */ jsx4("line", { x1: x(e.lane), y1: 0, x2: x(e.lane), y2: rowHeight, stroke, strokeWidth: 2 }, `p${e.lane}`);
+  }
+  if (e.type === "in") {
+    const x12 = x(e.fromLane);
+    const x22 = x(row.lane);
+    return e.fromLane === row.lane ? /* @__PURE__ */ jsx4("line", { x1: x12, y1: 0, x2: x22, y2: mid, stroke, strokeWidth: 2 }, `i${e.fromLane}`) : /* @__PURE__ */ jsx4("path", { d: `M ${x12} 0 C ${x12} ${mid}, ${x22} 0, ${x22} ${mid}`, stroke, strokeWidth: 2, fill: "none" }, `i${e.fromLane}`);
+  }
+  const x1 = x(row.lane);
+  const x2 = x(e.toLane);
+  return e.toLane === row.lane ? /* @__PURE__ */ jsx4("line", { x1, y1: mid, x2, y2: rowHeight, stroke, strokeWidth: 2 }, `o${e.toLane}`) : /* @__PURE__ */ jsx4("path", { d: `M ${x1} ${mid} C ${x1} ${rowHeight}, ${x2} ${mid}, ${x2} ${rowHeight}`, stroke, strokeWidth: 2, fill: "none" }, `o${e.toLane}`);
+}
 function GraphCell({ row, rowHeight = ROW_H, laneWidth = LANE_W, lanes, hasRefs = false, dotR }) {
   const w = PAD_X * 2 + Math.max(1, lanes) * laneWidth;
   const mid = rowHeight / 2;
   const color = laneColor(row.color);
   const x = (l) => laneX(l, laneWidth);
-  const parts = [];
-  for (const e of row.edges) {
-    const stroke = laneColor(e.color);
-    if (e.type === "pass") {
-      parts.push(
-        /* @__PURE__ */ jsx4("line", { x1: x(e.lane), y1: 0, x2: x(e.lane), y2: rowHeight, stroke, strokeWidth: 2 }, `p${e.lane}`)
-      );
-    } else if (e.type === "in") {
-      const x1 = x(e.fromLane);
-      const x2 = x(row.lane);
-      parts.push(
-        e.fromLane === row.lane ? /* @__PURE__ */ jsx4("line", { x1, y1: 0, x2, y2: mid, stroke, strokeWidth: 2 }, `i${e.fromLane}`) : /* @__PURE__ */ jsx4("path", { d: `M ${x1} 0 C ${x1} ${mid}, ${x2} 0, ${x2} ${mid}`, stroke, strokeWidth: 2, fill: "none" }, `i${e.fromLane}`)
-      );
-    } else {
-      const x1 = x(row.lane);
-      const x2 = x(e.toLane);
-      parts.push(
-        e.toLane === row.lane ? /* @__PURE__ */ jsx4("line", { x1, y1: mid, x2, y2: rowHeight, stroke, strokeWidth: 2 }, `o${e.toLane}`) : /* @__PURE__ */ jsx4("path", { d: `M ${x1} ${mid} C ${x1} ${rowHeight}, ${x2} ${mid}, ${x2} ${rowHeight}`, stroke, strokeWidth: 2, fill: "none" }, `o${e.toLane}`)
-      );
-    }
-  }
+  const parts = row.edges.map((e) => renderEdge(e, row, x, mid, rowHeight));
   const r = dotR ?? (rowHeight >= 28 ? 4.5 : 3.5);
   const dot = row.isMerge ? /* @__PURE__ */ jsx4("circle", { cx: x(row.lane), cy: mid, r, fill: "var(--ui-bg-editor)", stroke: color, strokeWidth: 2 }) : /* @__PURE__ */ jsx4("circle", { cx: x(row.lane), cy: mid, r, fill: color });
   return /* @__PURE__ */ jsxs4("svg", { className: "gg-cell-graph", width: w, height: rowHeight, "aria-hidden": "true", children: [
@@ -1124,12 +1262,13 @@ function useWindowing({ count, rowHeight, overscan = 10, endPad = 200, onNearEnd
   const [el, setEl] = useState2(null);
   const [view, setView] = useState2({ top: 0, height: 600 });
   const onNearEndRef = useRef(onNearEnd);
-  onNearEndRef.current = onNearEnd;
+  useEffect(() => {
+    onNearEndRef.current = onNearEnd;
+  });
   useEffect(() => {
     if (!el) return;
-    setView({ top: el.scrollTop, height: el.clientHeight });
     const ro = new ResizeObserver(() => {
-      setView((v) => v.height === el.clientHeight ? v : { ...v, height: el.clientHeight });
+      setView((v) => v.top === el.scrollTop && v.height === el.clientHeight ? v : { top: el.scrollTop, height: el.clientHeight });
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -1355,17 +1494,21 @@ function useCommitGraph(cwd, enabled, refsHash) {
   const gen = useRef2(0);
   const busy = useRef2(false);
   const len = useRef2(0);
-  len.current = state.commits.length;
   useEffect2(() => {
     const g = ++gen.current;
     busy.current = false;
+    len.current = 0;
     if (!cwd || !enabled) {
       setState(EMPTY);
       return;
     }
     setState(EMPTY);
     getGraph(cwd, 0, PAGE).then(
-      (d) => gen.current === g && setState({ commits: d.commits, hasMore: d.hasMore, loading: false, loadingMore: false, error: null }),
+      (d) => {
+        if (gen.current !== g) return;
+        len.current = d.commits.length;
+        setState({ commits: d.commits, hasMore: d.hasMore, loading: false, loadingMore: false, error: null });
+      },
       (e) => gen.current === g && setState({ ...EMPTY, loading: false, error: e })
     );
   }, [cwd, enabled, refsHash]);
@@ -1378,6 +1521,7 @@ function useCommitGraph(cwd, enabled, refsHash) {
       (d) => {
         busy.current = false;
         if (gen.current !== g) return;
+        len.current += d.commits.length;
         setState((s) => ({
           commits: [...s.commits, ...d.commits],
           hasMore: d.hasMore,
@@ -1448,14 +1592,15 @@ function GitGuiPane() {
             const c = commits[i];
             const color = laneColor(row.color);
             return /* @__PURE__ */ jsxs6(
-              "div",
+              "button",
               {
                 className: "gg-prow",
                 onClick: () => open(c.sha),
                 style: { top: i * PANE_ROW_H, position: "absolute", insetInlineStart: 0, width: "100%" },
                 title: c.subject,
+                type: "button",
                 children: [
-                  /* @__PURE__ */ jsx6("div", { className: "gg-prow-graph", style: { maxWidth: "40%" }, children: /* @__PURE__ */ jsx6(
+                  /* @__PURE__ */ jsx6("span", { className: "gg-prow-graph", style: { maxWidth: "40%" }, children: /* @__PURE__ */ jsx6(
                     GraphCell,
                     {
                       dotR: 3.5,
@@ -1482,11 +1627,22 @@ function GitGuiPane() {
 
 // desktop-src/page.jsx
 import { Fragment as Fragment3, jsx as jsx7, jsxs as jsxs7 } from "react/jsx-runtime";
-function Resizer({ onDelta }) {
+function Resizer({ label, onDelta }) {
   return /* @__PURE__ */ jsx7(
     "div",
     {
+      "aria-label": label,
+      "aria-orientation": "vertical",
       className: "gg-resizer",
+      onKeyDown: (e) => {
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          onDelta(-16);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          onDelta(16);
+        }
+      },
       onMouseDown: (e) => {
         e.preventDefault();
         const handle = e.currentTarget;
@@ -1499,7 +1655,9 @@ function Resizer({ onDelta }) {
         };
         window.addEventListener("mousemove", move);
         window.addEventListener("mouseup", up);
-      }
+      },
+      role: "separator",
+      tabIndex: 0
     }
   );
 }
@@ -1581,11 +1739,12 @@ function GitGuiPage() {
         children: [
           /* @__PURE__ */ jsxs7("div", { className: "gg-colheads", children: [
             /* @__PURE__ */ jsx7("div", { className: "gg-colhead", style: { width: colWidths.refs }, children: t("col.refs") }),
-            /* @__PURE__ */ jsx7(Resizer, { onDelta: (d) => setColWidth("refs", clamp(colWidths.refs + d, 100, 560)) }),
+            /* @__PURE__ */ jsx7(Resizer, { label: t("col.refs"), onDelta: (d) => setColWidth("refs", clamp(colWidths.refs + d, 100, 560)) }),
             /* @__PURE__ */ jsx7("div", { className: "gg-colhead", style: { width: graphW }, children: t("col.graph") }),
             /* @__PURE__ */ jsx7(
               Resizer,
               {
+                label: t("col.graph"),
                 onDelta: (d) => setColWidth("graph", clamp(graphW + d, graphWidth(1), graphWidth(maxLanes) + 160))
               }
             ),
@@ -1595,10 +1754,12 @@ function GitGuiPage() {
             /* @__PURE__ */ jsxs7(
               "div",
               {
+                "aria-label": t("pageTitle"),
                 className: "gg-scroll",
                 onKeyDown,
                 onScroll: windowing.onScroll,
                 ref: windowing.ref,
+                role: "listbox",
                 tabIndex: 0,
                 children: [
                   /* @__PURE__ */ jsx7("div", { className: "gg-rows", style: { height: windowing.totalHeight }, children: visible.map((row, vi) => {
@@ -1613,9 +1774,18 @@ function GitGuiPage() {
                     return /* @__PURE__ */ jsxs7(
                       "div",
                       {
+                        "aria-selected": c.sha === selectedSha,
                         className: cls,
                         onClick: () => selectCommit(c.sha),
+                        onKeyDown: (e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            selectCommit(c.sha);
+                          }
+                        },
+                        role: "option",
                         style: { top: i * ROW_H, height: ROW_H },
+                        tabIndex: -1,
                         title: c.subject,
                         children: [
                           /* @__PURE__ */ jsx7("div", { className: "gg-cell gg-cell-refs", style: { width: colWidths.refs }, children: /* @__PURE__ */ jsx7(RefChips, { refs: c.refs ?? [], color, showRemotes, t }) }),
@@ -1638,7 +1808,7 @@ function GitGuiPage() {
               }
             ),
             drawerOpen ? /* @__PURE__ */ jsxs7(Fragment3, { children: [
-              /* @__PURE__ */ jsx7(Resizer, { onDelta: (d) => setColWidth("drawer", clamp(colWidths.drawer - d, 240, 640)) }),
+              /* @__PURE__ */ jsx7(Resizer, { label: t("drawer.title"), onDelta: (d) => setColWidth("drawer", clamp(colWidths.drawer - d, 240, 640)) }),
               /* @__PURE__ */ jsx7("div", { className: "gg-drawer-slot", style: { "--gg-drawer-w": `${colWidths.drawer}px` }, children: /* @__PURE__ */ jsx7(DetailDrawer, { cwd }) })
             ] }) : null
           ] })
@@ -1649,7 +1819,7 @@ function GitGuiPage() {
 }
 
 // desktop-src/styles.css
-var styles_default = "/* SPDX-FileCopyrightText: 2026 Miguel Euraque\n   SPDX-License-Identifier: MIT */\n/* Git Gui plugin styles \u2014 the plugin's own design language on top of Hermes\n * theme variables only. All classes are `gg-` prefixed and scoped under\n * `.gg-root`; no Tailwind utilities (runtime plugins aren't in core's CSS\n * build). Lane colors come from the SDK's PROFILE_SWATCHES (inline style),\n * not from this file. */\n\n.gg-root {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  min-height: 0;\n  overflow: hidden;\n  color: var(--ui-text-primary);\n  font-size: 0.8125rem;\n}\n\n.gg-header {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  padding: 0.375rem 0.75rem;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  flex: none;\n}\n.gg-header-title { font-weight: 600; font-size: 0.8125rem; }\n.gg-header-branch { color: var(--ui-text-secondary); font-size: 0.75rem; }\n.gg-header-count { color: var(--ui-text-tertiary); font-size: 0.75rem; }\n.gg-header-spacer { flex: 1; }\n\n.gg-colheads {\n  display: flex;\n  flex: none;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  color: var(--ui-text-quaternary);\n  font-size: 0.625rem;\n  font-weight: 600;\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n  user-select: none;\n}\n.gg-colhead {\n  display: flex;\n  align-items: center;\n  padding: 0.25rem 0.5rem;\n  min-width: 0;\n  overflow: hidden;\n  white-space: nowrap;\n}\n\n.gg-body { display: flex; flex: 1; min-height: 0; }\n.gg-scroll { flex: 1; overflow: auto; position: relative; outline: none; }\n.gg-rows { position: relative; }\n\n.gg-row {\n  position: absolute;\n  inset-inline-start: 0;\n  width: 100%;\n  display: flex;\n  align-items: stretch;\n  cursor: default;\n}\n.gg-row:hover { background: var(--ui-row-hover-background); }\n.gg-row-selected,\n.gg-row-selected:hover { background: var(--ui-row-active-background); }\n.gg-row-hasrefs { background: color-mix(in srgb, var(--ui-accent) 3%, transparent); }\n.gg-row-hasrefs:hover { background: color-mix(in srgb, var(--ui-accent) 6%, transparent); }\n\n.gg-cell { display: flex; align-items: center; min-width: 0; overflow: hidden; }\n.gg-cell-refs { gap: 0.25rem; padding-inline: 0.375rem; position: relative; }\n.gg-cell-graph { flex: none; }\n.gg-cell-msg { padding-inline: 0.5rem; gap: 0.5rem; }\n\n.gg-resizer {\n  flex: none;\n  width: 5px;\n  margin-inline-start: -3px;\n  cursor: col-resize;\n  z-index: 2;\n}\n.gg-resizer:hover,\n.gg-resizer-active { background: var(--ui-sash-hover-background); }\n\n.gg-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  max-width: 100%;\n  padding: 0 0.375rem;\n  border-inline-start: 3px solid var(--gg-chip-color, transparent);\n  border-radius: 3px;\n  background: color-mix(in srgb, var(--gg-chip-color, transparent) 14%, transparent);\n  color: var(--ui-text-primary);\n  font-size: 0.6875rem;\n  line-height: 1.25rem;\n  white-space: nowrap;\n  flex: none;\n}\n.gg-chip-name { overflow: hidden; text-overflow: ellipsis; }\n.gg-chip-current { font-weight: 700; }\n.gg-chip-remote { opacity: 0.85; }\n.gg-chip-more {\n  color: var(--ui-text-tertiary);\n  background: var(--ui-bg-tertiary);\n  border-inline-start-color: transparent;\n}\n/* guide line from the last chip to the graph lane */\n.gg-chip-line {\n  position: absolute;\n  inset-inline-end: 0;\n  top: 50%;\n  width: 0.5rem;\n  height: 1px;\n  background: var(--gg-chip-color, transparent);\n  opacity: 0.5;\n}\n\n.gg-msg-subject {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  flex: 1;\n  min-width: 0;\n}\n.gg-msg-meta {\n  flex: none;\n  color: var(--ui-text-tertiary);\n  font-size: 0.75rem;\n  white-space: nowrap;\n}\n\n.gg-loading-more {\n  padding: 0.5rem;\n  text-align: center;\n  color: var(--ui-text-quaternary);\n  font-size: 0.75rem;\n}\n\n/* --- drawer ------------------------------------------------------------- */\n\n.gg-drawer {\n  flex: none;\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  border-inline-start: 1px solid var(--ui-stroke-tertiary);\n  background: var(--ui-bg-chrome);\n}\n.gg-drawer-slot { display: flex; height: 100%; flex: none; }\n.gg-remote-toggle {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  font-size: 0.6875rem;\n  color: var(--ui-text-tertiary);\n  cursor: pointer;\n  user-select: none;\n}\n.gg-drawer-collapsed {\n  flex: none;\n  display: flex;\n  align-items: flex-start;\n  justify-content: center;\n  padding-top: 0.5rem;\n  border-inline-start: 1px solid var(--ui-stroke-tertiary);\n}\n.gg-drawer-head {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  padding: 0.375rem 0.5rem;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  flex: none;\n}\n.gg-drawer-title { font-weight: 600; font-size: 0.75rem; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.gg-drawer-body { flex: 1; overflow: auto; padding: 0.625rem 0.75rem; min-height: 0; }\n\n.gg-subject { font-size: 0.875rem; font-weight: 600; overflow-wrap: anywhere; }\n.gg-bodytext {\n  margin-top: 0.5rem;\n  white-space: pre-wrap;\n  color: var(--ui-text-secondary);\n  font-size: 0.75rem;\n  overflow-wrap: anywhere;\n}\n.gg-meta { margin-top: 0.625rem; display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.75rem; }\n.gg-meta-row { display: flex; gap: 0.375rem; }\n.gg-meta-label { color: var(--ui-text-tertiary); flex: none; width: 4.5rem; }\n.gg-meta-value { min-width: 0; overflow-wrap: anywhere; }\n.gg-parents { display: flex; gap: 0.375rem; flex-wrap: wrap; }\n.gg-parent-link {\n  color: var(--ui-accent);\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.75rem;\n  cursor: pointer;\n  background: none;\n  border: none;\n  padding: 0;\n}\n.gg-parent-link:hover { text-decoration: underline; }\n.gg-sha { font-family: var(--dt-font-mono, monospace); }\n\n.gg-files-head {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  margin-top: 0.875rem;\n  margin-bottom: 0.375rem;\n}\n.gg-files-count { font-size: 0.75rem; color: var(--ui-text-secondary); flex: 1; }\n.gg-view-toggle { display: flex; gap: 0.125rem; }\n.gg-view-btn {\n  border: 1px solid var(--ui-stroke-secondary);\n  background: transparent;\n  color: var(--ui-text-tertiary);\n  font-size: 0.6875rem;\n  padding: 0.125rem 0.5rem;\n  cursor: pointer;\n}\n.gg-view-btn:first-child { border-radius: 3px 0 0 3px; border-inline-end: none; }\n.gg-view-btn:last-child { border-radius: 0 3px 3px 0; }\nhtml[dir='rtl'] .gg-view-btn:first-child { border-radius: 0 3px 3px 0; border-inline-end: 1px solid var(--ui-stroke-secondary); }\nhtml[dir='rtl'] .gg-view-btn:last-child { border-radius: 3px 0 0 3px; border-inline-end: none; }\n.gg-view-btn-on { background: var(--ui-bg-tertiary); color: var(--ui-text-primary); }\n\n.gg-file {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  padding: 0.125rem 0.25rem;\n  border-radius: 3px;\n  cursor: pointer;\n  font-size: 0.75rem;\n  min-width: 0;\n}\n.gg-file:hover { background: var(--ui-row-hover-background); }\n.gg-file-status {\n  flex: none;\n  width: 1rem;\n  text-align: center;\n  font-weight: 700;\n  font-size: 0.6875rem;\n}\n.gg-file-status-A { color: var(--ui-green); }\n.gg-file-status-M { color: var(--ui-yellow); }\n.gg-file-status-D { color: var(--ui-red); }\n.gg-file-status-R,\n.gg-file-status-C { color: var(--ui-blue); }\n.gg-file-status-T { color: var(--ui-text-tertiary); }\n.gg-file-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.gg-file-dir { color: var(--ui-text-tertiary); }\n.gg-file-stats { flex: none; font-size: 0.6875rem; color: var(--ui-text-tertiary); font-variant-numeric: tabular-nums; }\n.gg-file-add { color: var(--ui-green); }\n.gg-file-del { color: var(--ui-red); }\n.gg-tree-indent { flex: none; }\n\n/* --- diff --------------------------------------------------------------- */\n\n.gg-diff {\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.6875rem;\n  line-height: 1.35;\n  overflow-x: auto;\n  white-space: pre;\n  margin-top: 0.5rem;\n}\n.gg-diff-line { min-width: max-content; padding-inline: 0.25rem; }\n.gg-diff-add { background: var(--ui-diff-add-background); color: var(--ui-diff-add-foreground); }\n.gg-diff-del { background: var(--ui-diff-remove-background); color: var(--ui-diff-remove-foreground); }\n.gg-diff-hunk { color: var(--ui-text-tertiary); }\n.gg-diff-meta { color: var(--ui-text-quaternary); }\n.gg-diff-notice {\n  padding: 0.375rem 0.5rem;\n  color: var(--ui-text-tertiary);\n  font-size: 0.75rem;\n  background: var(--ui-bg-tertiary);\n  border-radius: 3px;\n  margin-top: 0.5rem;\n}\n\n/* --- gate / misc --------------------------------------------------------- */\n\n.gg-gate { display: grid; place-items: center; min-height: 8rem; text-align: center; height: 100%; }\n.gg-gate-inner > * + * { margin-top: 0.75rem; }\n.gg-pane {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  overflow: hidden;\n  font-size: 0.8125rem;\n}\n.gg-pane-head {\n  display: flex;\n  align-items: center;\n  gap: 0.25rem;\n  padding: 0.25rem 0.5rem;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  flex: none;\n}\n.gg-pane-body { flex: 1; overflow: auto; min-height: 0; }\n.gg-pane-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; }\n.gg-pane-title .gg-repo-sub { display: inline; margin: 0; }\n.gg-prow {\n  display: flex;\n  align-items: center;\n  height: 24px;\n  cursor: default;\n}\n.gg-prow:hover { background: var(--ui-row-hover-background); }\n.gg-prow-graph { flex: none; overflow: hidden; }\n.gg-prow-subject {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-size: 0.75rem;\n  padding-inline: 0.25rem;\n}\n.gg-prow .gg-chip { font-size: 0.625rem; line-height: 1rem; padding: 0 0.25rem; }\n.gg-repo { padding: 0.625rem 0.75rem; }\n.gg-repo-name { font-weight: 600; }\n.gg-repo-sub { margin-top: 0.125rem; font-size: 0.75rem; color: var(--ui-text-secondary); }\n.gg-icon-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 1.375rem;\n  height: 1.375rem;\n  border: none;\n  border-radius: 4px;\n  background: transparent;\n  color: var(--ui-text-secondary);\n  cursor: pointer;\n}\n.gg-icon-btn:hover { background: var(--ui-control-hover-background); color: var(--ui-text-primary); }\n";
+var styles_default = "/* SPDX-FileCopyrightText: 2026 Miguel Euraque\n   SPDX-License-Identifier: MIT */\n/* Git Gui plugin styles \u2014 the plugin's own design language on top of Hermes\n * theme variables only. All classes are `gg-` prefixed and scoped under\n * `.gg-root`; no Tailwind utilities (runtime plugins aren't in core's CSS\n * build). Lane colors come from the SDK's PROFILE_SWATCHES (inline style),\n * not from this file. */\n\n.gg-root {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  min-height: 0;\n  overflow: hidden;\n  color: var(--ui-text-primary);\n  font-size: 0.8125rem;\n}\n\n.gg-header {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  padding: 0.375rem 0.75rem;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  flex: none;\n}\n.gg-header-title { font-weight: 600; font-size: 0.8125rem; }\n.gg-header-branch { color: var(--ui-text-secondary); font-size: 0.75rem; }\n.gg-header-count { color: var(--ui-text-tertiary); font-size: 0.75rem; }\n.gg-header-spacer { flex: 1; }\n\n.gg-colheads {\n  display: flex;\n  flex: none;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  color: var(--ui-text-quaternary);\n  font-size: 0.625rem;\n  font-weight: 600;\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n  user-select: none;\n}\n.gg-colhead {\n  display: flex;\n  align-items: center;\n  padding: 0.25rem 0.5rem;\n  min-width: 0;\n  overflow: hidden;\n  white-space: nowrap;\n}\n\n.gg-body { display: flex; flex: 1; min-height: 0; }\n.gg-scroll { flex: 1; overflow: auto; position: relative; outline: none; }\n.gg-rows { position: relative; }\n\n.gg-row {\n  position: absolute;\n  inset-inline-start: 0;\n  width: 100%;\n  display: flex;\n  align-items: stretch;\n  cursor: default;\n}\n.gg-row:hover { background: var(--ui-row-hover-background); }\n.gg-row-selected,\n.gg-row-selected:hover { background: var(--ui-row-active-background); }\n.gg-row-hasrefs { background: color-mix(in srgb, var(--ui-accent) 3%, transparent); }\n.gg-row-hasrefs:hover { background: color-mix(in srgb, var(--ui-accent) 6%, transparent); }\n\n.gg-cell { display: flex; align-items: center; min-width: 0; overflow: hidden; }\n.gg-cell-refs { gap: 0.25rem; padding-inline: 0.375rem; position: relative; }\n.gg-cell-graph { flex: none; }\n.gg-cell-msg { padding-inline: 0.5rem; gap: 0.5rem; }\n\n.gg-resizer {\n  flex: none;\n  width: 5px;\n  margin-inline-start: -3px;\n  cursor: col-resize;\n  z-index: 2;\n}\n.gg-resizer:hover,\n.gg-resizer-active { background: var(--ui-sash-hover-background); }\n\n.gg-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  max-width: 100%;\n  padding: 0 0.375rem;\n  border-inline-start: 3px solid var(--gg-chip-color, transparent);\n  border-radius: 3px;\n  background: color-mix(in srgb, var(--gg-chip-color, transparent) 14%, transparent);\n  color: var(--ui-text-primary);\n  font-size: 0.6875rem;\n  line-height: 1.25rem;\n  white-space: nowrap;\n  flex: none;\n}\n.gg-chip-name { overflow: hidden; text-overflow: ellipsis; }\n.gg-chip-current { font-weight: 700; }\n.gg-chip-remote { opacity: 0.85; }\n.gg-chip-more {\n  color: var(--ui-text-tertiary);\n  background: var(--ui-bg-tertiary);\n  border-inline-start-color: transparent;\n}\n/* guide line from the last chip to the graph lane */\n.gg-chip-line {\n  position: absolute;\n  inset-inline-end: 0;\n  top: 50%;\n  width: 0.5rem;\n  height: 1px;\n  background: var(--gg-chip-color, transparent);\n  opacity: 0.5;\n}\n\n.gg-msg-subject {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  flex: 1;\n  min-width: 0;\n}\n.gg-msg-meta {\n  flex: none;\n  color: var(--ui-text-tertiary);\n  font-size: 0.75rem;\n  white-space: nowrap;\n}\n\n.gg-loading-more {\n  padding: 0.5rem;\n  text-align: center;\n  color: var(--ui-text-quaternary);\n  font-size: 0.75rem;\n}\n\n/* --- drawer ------------------------------------------------------------- */\n\n.gg-drawer {\n  flex: none;\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  border-inline-start: 1px solid var(--ui-stroke-tertiary);\n  background: var(--ui-bg-chrome);\n}\n.gg-drawer-slot { display: flex; height: 100%; flex: none; }\n.gg-remote-toggle {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  font-size: 0.6875rem;\n  color: var(--ui-text-tertiary);\n  cursor: pointer;\n  user-select: none;\n}\n.gg-drawer-collapsed {\n  flex: none;\n  display: flex;\n  align-items: flex-start;\n  justify-content: center;\n  padding-top: 0.5rem;\n  border-inline-start: 1px solid var(--ui-stroke-tertiary);\n}\n.gg-drawer-head {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  padding: 0.375rem 0.5rem;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  flex: none;\n}\n.gg-drawer-title { font-weight: 600; font-size: 0.75rem; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.gg-drawer-body { flex: 1; overflow: auto; padding: 0.625rem 0.75rem; min-height: 0; }\n\n.gg-subject { font-size: 0.875rem; font-weight: 600; overflow-wrap: anywhere; }\n.gg-bodytext {\n  margin-top: 0.5rem;\n  white-space: pre-wrap;\n  color: var(--ui-text-secondary);\n  font-size: 0.75rem;\n  overflow-wrap: anywhere;\n}\n.gg-meta { margin-top: 0.625rem; display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.75rem; }\n.gg-meta-row { display: flex; gap: 0.375rem; }\n.gg-meta-label { color: var(--ui-text-tertiary); flex: none; width: 4.5rem; }\n.gg-meta-value { min-width: 0; overflow-wrap: anywhere; }\n.gg-parents { display: flex; gap: 0.375rem; flex-wrap: wrap; }\n.gg-parent-link {\n  color: var(--ui-accent);\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.75rem;\n  cursor: pointer;\n  background: none;\n  border: none;\n  padding: 0;\n}\n.gg-parent-link:hover { text-decoration: underline; }\n.gg-sha { font-family: var(--dt-font-mono, monospace); }\n\n/* Merge / octopus parent switcher \u2014 compact pills that wrap for 3+ parents. */\n.gg-parent-compare {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  flex-wrap: wrap;\n  min-width: 0;\n  margin-top: 0.625rem;\n  font-size: 0.6875rem;\n}\n.gg-parent-compare-label { color: var(--ui-text-tertiary); flex: none; }\n.gg-parent-pills { display: flex; flex-wrap: wrap; gap: 0.25rem; min-width: 0; }\n.gg-parent-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  min-width: 0;\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.6875rem;\n  line-height: 1.4;\n  padding: 0.0625rem 0.375rem;\n  border: 1px solid var(--ui-stroke-secondary);\n  border-radius: 999px;\n  background: transparent;\n  color: var(--ui-text-tertiary);\n  cursor: pointer;\n  white-space: nowrap;\n}\n.gg-parent-pill:hover {\n  color: var(--ui-text-primary);\n  border-color: color-mix(in srgb, var(--ui-accent) 45%, var(--ui-stroke-secondary));\n}\n.gg-parent-pill bdi { overflow: hidden; text-overflow: ellipsis; }\n.gg-parent-pill.gg-view-btn-on {\n  background: var(--ui-bg-tertiary);\n  border-color: var(--ui-accent);\n  color: var(--ui-text-primary);\n}\n\n.gg-files-head {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  margin-top: 0.875rem;\n  margin-bottom: 0.375rem;\n}\n.gg-files-count { font-size: 0.75rem; color: var(--ui-text-secondary); flex: 1; }\n.gg-view-toggle { display: flex; gap: 0.125rem; }\n.gg-view-btn {\n  border: 1px solid var(--ui-stroke-secondary);\n  background: transparent;\n  color: var(--ui-text-tertiary);\n  font-size: 0.6875rem;\n  padding: 0.125rem 0.5rem;\n  cursor: pointer;\n}\n.gg-view-btn:first-child { border-radius: 3px 0 0 3px; border-inline-end: none; }\n.gg-view-btn:last-child { border-radius: 0 3px 3px 0; }\nhtml[dir='rtl'] .gg-view-btn:first-child { border-radius: 0 3px 3px 0; border-inline-end: 1px solid var(--ui-stroke-secondary); }\nhtml[dir='rtl'] .gg-view-btn:last-child { border-radius: 3px 0 0 3px; border-inline-end: none; }\n.gg-view-btn-on { background: var(--ui-bg-tertiary); color: var(--ui-text-primary); }\n\n.gg-file {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  padding: 0.125rem 0.25rem;\n  border-radius: 3px;\n  cursor: pointer;\n  /* it is a <button>: strip the UA chrome so it looks like a plain row */\n  width: 100%;\n  border: none;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  text-align: start;\n  font-size: 0.75rem;\n  min-width: 0;\n}\n.gg-file:hover { background: var(--ui-row-hover-background); }\n.gg-file-status {\n  flex: none;\n  width: 1rem;\n  text-align: center;\n  font-weight: 700;\n  font-size: 0.6875rem;\n}\n.gg-file-status-A { color: var(--ui-green); }\n.gg-file-status-M { color: var(--ui-yellow); }\n.gg-file-status-D { color: var(--ui-red); }\n.gg-file-status-R,\n.gg-file-status-C { color: var(--ui-blue); }\n.gg-file-status-T { color: var(--ui-text-tertiary); }\n.gg-file-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.gg-file-dir { color: var(--ui-text-tertiary); }\n.gg-file-stats { flex: none; font-size: 0.6875rem; color: var(--ui-text-tertiary); font-variant-numeric: tabular-nums; }\n.gg-file-add { color: var(--ui-green); }\n.gg-file-del { color: var(--ui-red); }\n.gg-tree-indent { flex: none; }\n\n/* --- diff --------------------------------------------------------------- */\n\n.gg-diff {\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.6875rem;\n  line-height: 1.35;\n  overflow-x: auto;\n  white-space: pre;\n  margin-top: 0.5rem;\n}\n\n/* Header above the diff: back link + file path, then (merges only) the\n   parent switcher. */\n.gg-diff-head {\n  display: flex;\n  flex-direction: column;\n  gap: 0.375rem;\n  min-width: 0;\n  margin-bottom: 0.25rem;\n}\n.gg-diff-head-row {\n  display: flex;\n  align-items: baseline;\n  gap: 0.5rem;\n  min-width: 0;\n}\n.gg-diff-file {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.75rem;\n  color: var(--ui-text-secondary);\n}\n.gg-diff-head .gg-parent-compare { margin-top: 0; }\n.gg-diff-line { min-width: max-content; padding-inline: 0.25rem; }\n.gg-diff-add { background: var(--ui-diff-add-background); color: var(--ui-diff-add-foreground); }\n.gg-diff-del { background: var(--ui-diff-remove-background); color: var(--ui-diff-remove-foreground); }\n.gg-diff-hunk { color: var(--ui-text-tertiary); }\n.gg-diff-meta { color: var(--ui-text-quaternary); }\n.gg-diff-notice {\n  padding: 0.375rem 0.5rem;\n  color: var(--ui-text-tertiary);\n  font-size: 0.75rem;\n  background: var(--ui-bg-tertiary);\n  border-radius: 3px;\n  margin-top: 0.5rem;\n}\n\n/* --- gate / misc --------------------------------------------------------- */\n\n.gg-gate { display: grid; place-items: center; min-height: 8rem; text-align: center; height: 100%; }\n.gg-gate-inner > * + * { margin-top: 0.75rem; }\n.gg-pane {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  overflow: hidden;\n  font-size: 0.8125rem;\n}\n.gg-pane-head {\n  display: flex;\n  align-items: center;\n  gap: 0.25rem;\n  padding: 0.25rem 0.5rem;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  flex: none;\n}\n.gg-pane-body { flex: 1; overflow: auto; min-height: 0; }\n.gg-pane-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; }\n.gg-pane-title .gg-repo-sub { display: inline; margin: 0; }\n.gg-prow {\n  display: flex;\n  align-items: center;\n  height: 24px;\n  cursor: default;\n  /* it is a <button>: strip the UA chrome so it looks like a plain row */\n  padding: 0;\n  border: none;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  text-align: start;\n}\n.gg-prow:hover { background: var(--ui-row-hover-background); }\n.gg-prow-graph { flex: none; overflow: hidden; }\n.gg-prow-subject {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-size: 0.75rem;\n  padding-inline: 0.25rem;\n}\n.gg-prow .gg-chip { font-size: 0.625rem; line-height: 1rem; padding: 0 0.25rem; }\n.gg-repo { padding: 0.625rem 0.75rem; }\n.gg-repo-name { font-weight: 600; }\n.gg-repo-sub { margin-top: 0.125rem; font-size: 0.75rem; color: var(--ui-text-secondary); }\n.gg-icon-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 1.375rem;\n  height: 1.375rem;\n  border: none;\n  border-radius: 4px;\n  background: transparent;\n  color: var(--ui-text-secondary);\n  cursor: pointer;\n}\n.gg-icon-btn:hover { background: var(--ui-control-hover-background); color: var(--ui-text-primary); }\n";
 
 // desktop-src/index.jsx
 import { jsx as jsx8 } from "react/jsx-runtime";

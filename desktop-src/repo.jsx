@@ -33,18 +33,22 @@ export function useCommitGraph(cwd, enabled, refsHash) {
   const gen = useRef(0)
   const busy = useRef(false)
   const len = useRef(0)
-  len.current = state.commits.length
 
   useEffect(() => {
     const g = ++gen.current
     busy.current = false
+    len.current = 0
     if (!cwd || !enabled) {
       setState(EMPTY)
       return
     }
     setState(EMPTY)
     getGraph(cwd, 0, PAGE).then(
-      d => gen.current === g && setState({ commits: d.commits, hasMore: d.hasMore, loading: false, loadingMore: false, error: null }),
+      d => {
+        if (gen.current !== g) return
+        len.current = d.commits.length
+        setState({ commits: d.commits, hasMore: d.hasMore, loading: false, loadingMore: false, error: null })
+      },
       e => gen.current === g && setState({ ...EMPTY, loading: false, error: e }),
     )
   }, [cwd, enabled, refsHash])
@@ -58,6 +62,7 @@ export function useCommitGraph(cwd, enabled, refsHash) {
       d => {
         busy.current = false
         if (gen.current !== g) return
+        len.current += d.commits.length
         setState(s => ({
           commits: [...s.commits, ...d.commits],
           hasMore: d.hasMore,
