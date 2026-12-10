@@ -180,6 +180,9 @@ def test_repo_not_a_repo(tmp_path: Path):
     resp = client.get("/repo", params={"cwd": str(tmp_path)})
     assert resp.status_code == 200
     assert resp.json()["isRepo"] is False
+    assert resp.json()["upstream"] is None
+    assert resp.json()["ahead"] is None
+    assert resp.json()["behind"] is None
 
 
 def test_repo_empty(empty_repo: Path):
@@ -189,6 +192,7 @@ def test_repo_empty(empty_repo: Path):
     assert body["head"] is None and body["branch"] == "main"
     assert body["detached"] is False and body["empty"] is True
     assert body["refsHash"]
+    assert body["upstream"] is None and body["ahead"] is None and body["behind"] is None
 
 
 def test_repo_summary(repo: Path):
@@ -226,6 +230,117 @@ def test_repo_refs_hash_changes_on_branch_switch(repo: Path):
     after = client.get("/repo", params={"cwd": str(repo)}).json()["refsHash"]
     assert after != first
     git(repo, "checkout", "main")
+
+
+# --- /repo upstream ahead/behind ---------------------------------------------
+
+
+def tracking_clone(tmp_path: Path) -> tuple[Path, Path]:
+    """``(clone, bare_remote)`` — a clone of a local bare remote whose ``main``
+    tracks ``origin/main``. Filesystem-only: no network involved."""
+    remote = tmp_path / "remote.git"
+    git(tmp_path, "init", "--bare", "-b", "main", str(remote))
+    seed = tmp_path / "seed"
+    seed.mkdir()
+    git(seed, "init", "-b", "main")
+    write(seed, "base.txt", "base\n")
+    git(seed, "add", "-A")
+    git(seed, "commit", "-m", "base")
+    git(seed, "remote", "add", "origin", str(remote))
+    git(seed, "push", "-u", "origin", "main")
+    clone = tmp_path / "clone"
+    git(tmp_path, "clone", str(remote), str(clone))
+    return clone, remote
+
+
+def land_on_remote(tmp_path: Path, remote: Path, tag: str, count: int = 1) -> None:
+    """Push ``count`` commits onto the bare remote's ``main`` via a peer clone."""
+    peer = tmp_path / f"peer-{tag}"
+    git(tmp_path, "clone", str(remote), str(peer))
+    for i in range(count):
+        write(peer, f"{tag}-{i}.txt", f"{tag} {i}\n")
+        git(peer, "add", "-A")
+        git(peer, "commit", "-m", f"{tag} {i}")
+    git(peer, "push", "origin", "main")
+
+
+def local_commits(repo: Path, tag: str, count: int = 1) -> None:
+    for i in range(count):
+        write(repo, f"{tag}-{i}.txt", f"{tag} {i}\n")
+        git(repo, "add", "-A")
+        git(repo, "commit", "-m", f"{tag} {i}")
+
+
+def repo_status(path: Path) -> dict:
+    body = client.get("/repo", params={"cwd": str(path)}).json()
+    assert body["isRepo"] is True
+    return body
+
+
+def tracking_state(path: Path) -> tuple[str | None, int | None, int | None]:
+    body = repo_status(path)
+    return body["upstream"], body["ahead"], body["behind"]
+
+
+def test_repo_upstream_missing_dir(tmp_path: Path):
+    body = client.get("/repo", params={"cwd": str(tmp_path / "nope")}).json()
+    assert body["isRepo"] is False
+    assert body["upstream"] is None and body["ahead"] is None and body["behind"] is None
+
+
+def test_repo_upstream_empty_repo(empty_repo: Path):
+    body = repo_status(empty_repo)
+    assert body["head"] is None
+    assert (body["upstream"], body["ahead"], body["behind"]) == (None, None, None)
+
+
+def test_repo_upstream_detached_head(tmp_path: Path):
+    clone, _ = tracking_clone(tmp_path)
+    git(clone, "checkout", "--detach", "HEAD")
+    body = repo_status(clone)
+    assert body["detached"] is True
+    assert (body["upstream"], body["ahead"], body["behind"]) == (None, None, None)
+
+
+def test_repo_upstream_branch_without_upstream(tmp_path: Path):
+    clone, _ = tracking_clone(tmp_path)
+    git(clone, "checkout", "-b", "local-only")
+    body = repo_status(clone)
+    assert body["branch"] == "local-only"
+    assert (body["upstream"], body["ahead"], body["behind"]) == (None, None, None)
+
+
+def test_repo_upstream_in_sync(tmp_path: Path):
+    clone, _ = tracking_clone(tmp_path)
+    assert tracking_state(clone) == ("origin/main", 0, 0)
+
+
+def test_repo_upstream_local_ahead(tmp_path: Path):
+    clone, _ = tracking_clone(tmp_path)
+    local_commits(clone, "local", 2)
+    assert tracking_state(clone) == ("origin/main", 2, 0)
+
+
+def test_repo_upstream_behind(tmp_path: Path):
+    clone, remote = tracking_clone(tmp_path)
+    land_on_remote(tmp_path, remote, "remote", 2)
+    git(clone, "fetch", "origin")
+    assert tracking_state(clone) == ("origin/main", 0, 2)
+
+
+def test_repo_upstream_diverged(tmp_path: Path):
+    clone, remote = tracking_clone(tmp_path)
+    local_commits(clone, "local", 2)
+    land_on_remote(tmp_path, remote, "remote", 1)
+    git(clone, "fetch", "origin")
+    assert tracking_state(clone) == ("origin/main", 2, 1)
+
+
+def test_upstream_status_short_circuits(repo: Path):
+    """No HEAD (unborn) or no branch (detached) skips the git probes entirely."""
+    head = git(repo, "rev-parse", "HEAD")
+    assert plugin_api._upstream_status(str(repo), None, "main") == (None, None, None)
+    assert plugin_api._upstream_status(str(repo), head, None) == (None, None, None)
 
 
 # --- /graph -----------------------------------------------------------------

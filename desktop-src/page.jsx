@@ -73,6 +73,104 @@ function Resizer({ label, onDelta }) {
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
 
+/** Header bar: repo identity, commit count, controls, ahead/behind, trailing spacer. */
+function PageHeader({ repo, commitCount, hasMore, showRemotes, t }) {
+  return (
+    <header className="gg-header">
+      <Codicon name="git-branch" size="0.9rem" />
+      <span className="gg-header-title">{repo?.name ?? t('pageTitle')}</span>
+      {repo ? (
+        <span className="gg-header-branch">
+          <bdi>{repo.empty ? t('emptyRepo') : repo.branch ?? t('detached')}</bdi>
+        </span>
+      ) : null}
+      {commitCount ? (
+        <span className="gg-header-count">
+          {t('commitCount', commitCount)}{hasMore ? '+' : ''}
+        </span>
+      ) : null}
+      <label className="gg-remote-toggle" title={t('toggle.remotes')}>
+        <input
+          checked={showRemotes}
+          onChange={e => setShowRemotes(e.target.checked)}
+          type="checkbox"
+        />
+        <Codicon name="cloud" size="0.8rem" />
+        <span>{t('toggle.remotes')}</span>
+      </label>
+      <Tip label={t('refresh')}>
+        <button className="gg-icon-btn" onClick={refreshAll} type="button">
+          <Codicon name="refresh" size="0.8rem" />
+        </button>
+      </Tip>
+      {repo?.upstream && repo.ahead != null && repo.behind != null ? (
+        <span className="gg-sync">
+          <Tip label={`${t('sync.ahead', repo.ahead)} (${repo.upstream})`}>
+            <span
+              aria-label={`${t('sync.ahead', repo.ahead)} (${repo.upstream})`}
+              className={`gg-sync-item${repo.ahead > 0 ? ' gg-sync-active' : ''}`}
+            >
+              <Codicon name="arrow-up" size="0.75rem" />
+              <span>{repo.ahead}</span>
+            </span>
+          </Tip>
+          <Tip label={`${t('sync.behind', repo.behind)} (${repo.upstream})`}>
+            <span
+              aria-label={`${t('sync.behind', repo.behind)} (${repo.upstream})`}
+              className={`gg-sync-item${repo.behind > 0 ? ' gg-sync-active' : ''}`}
+            >
+              <Codicon name="arrow-down" size="0.75rem" />
+              <span>{repo.behind}</span>
+            </span>
+          </Tip>
+        </span>
+      ) : null}
+      <span className="gg-header-spacer" />
+    </header>
+  )
+}
+
+/** One virtualized row: refs chips | graph cell | subject + meta. */
+function CommitRow({ c, row, i, selected, showRemotes, t, locale, refsW, graphW, maxLanes }) {
+  const color = laneColor(row.color)
+  const cls = [
+    'gg-row',
+    selected ? 'gg-row-selected' : '',
+    c.refs?.length ? 'gg-row-hasrefs' : '',
+  ].join(' ')
+
+  return (
+    <div
+      aria-selected={selected}
+      className={cls}
+      onClick={() => selectCommit(c.sha)}
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          selectCommit(c.sha)
+        }
+      }}
+      role="option"
+      style={{ top: i * ROW_H, height: ROW_H }}
+      tabIndex={-1}
+      title={c.subject}
+    >
+      <div className="gg-cell gg-cell-refs" style={{ width: refsW }}>
+        <RefChips refs={c.refs ?? []} color={color} showRemotes={showRemotes} t={t} />
+      </div>
+      <div className="gg-cell" style={{ width: graphW }}>
+        <GraphCell hasRefs={Boolean(c.refs?.length)} lanes={maxLanes} row={row} />
+      </div>
+      <div className="gg-cell gg-cell-msg" style={{ flex: 1 }}>
+        <span className="gg-msg-subject" title={c.subject}>{c.subject}</span>
+        <span className="gg-msg-meta">
+          <bdi>{c.author}</bdi> · {relativeTime(c.timestamp * 1000, Date.now(), locale)}
+        </span>
+      </div>
+    </div>
+  )
+}
+
 export function GitGuiPage() {
   const t = usePluginI18n('git-gui')
   const { locale } = useI18n()
@@ -132,35 +230,13 @@ export function GitGuiPage() {
 
   return (
     <div className="gg-root">
-      <header className="gg-header">
-        <Codicon name="git-branch" size="0.9rem" />
-        <span className="gg-header-title">{repo?.name ?? t('pageTitle')}</span>
-        {repo ? (
-          <span className="gg-header-branch">
-            <bdi>{repo.empty ? t('emptyRepo') : repo.branch ?? t('detached')}</bdi>
-          </span>
-        ) : null}
-        {commits.length ? (
-          <span className="gg-header-count">
-            {t('commitCount', commits.length)}{graph.hasMore ? '+' : ''}
-          </span>
-        ) : null}
-        <label className="gg-remote-toggle" title={t('toggle.remotes')}>
-          <input
-            checked={showRemotes}
-            onChange={e => setShowRemotes(e.target.checked)}
-            type="checkbox"
-          />
-          <Codicon name="cloud" size="0.8rem" />
-          <span>{t('toggle.remotes')}</span>
-        </label>
-        <Tip label={t('refresh')}>
-          <button className="gg-icon-btn" onClick={refreshAll} type="button">
-            <Codicon name="refresh" size="0.8rem" />
-          </button>
-        </Tip>
-        <span className="gg-header-spacer" />
-      </header>
+      <PageHeader
+        commitCount={commits.length}
+        hasMore={graph.hasMore}
+        repo={repo}
+        showRemotes={showRemotes}
+        t={t}
+      />
 
       <BackendGate
         status={status}
@@ -189,44 +265,22 @@ export function GitGuiPage() {
           >
             <div className="gg-rows" style={{ height: windowing.totalHeight }}>
               {visible.map((row, vi) => {
-                const i = windowing.start + vi
-                const c = commits[i]
-                const color = laneColor(row.color)
-                const cls = [
-                  'gg-row',
-                  c.sha === selectedSha ? 'gg-row-selected' : '',
-                  c.refs?.length ? 'gg-row-hasrefs' : '',
-                ].join(' ')
+                const n = windowing.start + vi
+                const c = commits[n]
                 return (
-                  <div
-                    aria-selected={c.sha === selectedSha}
-                    className={cls}
+                  <CommitRow
+                    c={c}
+                    graphW={graphW}
+                    i={n}
                     key={c.sha}
-                    onClick={() => selectCommit(c.sha)}
-                    onKeyDown={e => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        selectCommit(c.sha)
-                      }
-                    }}
-                    role="option"
-                    style={{ top: i * ROW_H, height: ROW_H }}
-                    tabIndex={-1}
-                    title={c.subject}
-                  >
-                    <div className="gg-cell gg-cell-refs" style={{ width: colWidths.refs }}>
-                      <RefChips refs={c.refs ?? []} color={color} showRemotes={showRemotes} t={t} />
-                    </div>
-                    <div className="gg-cell" style={{ width: graphW }}>
-                      <GraphCell hasRefs={Boolean(c.refs?.length)} lanes={maxLanes} row={row} />
-                    </div>
-                    <div className="gg-cell gg-cell-msg" style={{ flex: 1 }}>
-                      <span className="gg-msg-subject" title={c.subject}>{c.subject}</span>
-                      <span className="gg-msg-meta">
-                        <bdi>{c.author}</bdi> · {relativeTime(c.timestamp * 1000, Date.now(), locale)}
-                      </span>
-                    </div>
-                  </div>
+                    locale={locale}
+                    maxLanes={maxLanes}
+                    refsW={colWidths.refs}
+                    row={row}
+                    selected={c.sha === selectedSha}
+                    showRemotes={showRemotes}
+                    t={t}
+                  />
                 )
               })}
             </div>

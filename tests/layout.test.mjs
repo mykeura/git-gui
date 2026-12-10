@@ -62,9 +62,31 @@ test('header places remotes toggle and refresh right after commit count, away fr
   // The spacer must be last so free space sits on the right under the window
   // controls instead of pushing the remotes toggle and refresh button there.
   const spacer = at(header, 'gg-header-spacer')
-  for (const trail of ['gg-remote-toggle', 'gg-icon-btn', 'gg-header-count']) {
+  for (const trail of ['gg-remote-toggle', 'gg-icon-btn', 'gg-sync', 'gg-header-count']) {
     assert.ok(at(header, trail) < spacer, `${trail} must not follow the spacer`)
   }
+})
+
+test('ahead/behind indicators sit between refresh and the spacer, and stay compact', () => {
+  const header = headerJsx()
+  // Order: refresh button, then the sync wrapper, then the flexible spacer.
+  assertBefore(header, 'gg-icon-btn', 'gg-sync')
+  assertBefore(header, 'gg-sync', 'gg-header-spacer')
+  // Both codicons must live inside the wrapper (i.e. after it, before the spacer).
+  assertBefore(header, 'gg-sync', 'arrow-up')
+  assertBefore(header, 'arrow-up', 'arrow-down')
+  assertBefore(header, 'arrow-down', 'gg-header-spacer')
+  // The wrapper carries both counters and the active-state modifier.
+  assert.match(header, /className="gg-sync"/)
+  assert.match(header, /gg-sync-item\$\{[^}]*gg-sync-active/)
+  assert.match(header, /repo\?\.upstream/)
+  // `flex: none` keeps the counters from being squeezed by the labels.
+  const block = rule('.gg-sync')
+  assert.ok(block, '.gg-sync rule is missing from styles.css')
+  assert.match(block, /flex:\s*none/, '.gg-sync must not shrink')
+  assert.match(block, /display:\s*inline-flex/)
+  assert.match(rule('.gg-sync-item'), /font-variant-numeric:\s*tabular-nums/)
+  assert.match(rule('.gg-sync-active'), /font-weight:\s*600/)
 })
 
 test('.gg-header reserves room for the window controls', () => {

@@ -107,6 +107,10 @@ var LOCALES = {
     refresh: "Refresh",
     openFullView: "Open full view",
     commitCount: (n) => `${n} commit${n === 1 ? "" : "s"}`,
+    sync: {
+      ahead: (n) => `${n} local commit${n === 1 ? "" : "s"} not pushed`,
+      behind: (n) => `${n} remote commit${n === 1 ? "" : "s"} not pulled`
+    },
     detached: "detached HEAD",
     emptyRepo: "no commits yet",
     state: {
@@ -178,6 +182,10 @@ var LOCALES = {
     refresh: "Actualizar",
     openFullView: "Abrir vista completa",
     commitCount: (n) => `${n} commit${n === 1 ? "" : "s"}`,
+    sync: {
+      ahead: (n) => `${n} commit${n === 1 ? "" : "s"} local${n === 1 ? "" : "es"} sin sincronizar`,
+      behind: (n) => `${n} commit${n === 1 ? "" : "s"} remoto${n === 1 ? "" : "s"} sin descargar`
+    },
     detached: "HEAD separado",
     emptyRepo: "sin commits todav\xEDa",
     state: {
@@ -249,6 +257,10 @@ var LOCALES = {
     refresh: "Actualiser",
     openFullView: "Ouvrir la vue compl\xE8te",
     commitCount: (n) => `${n} commit${n === 1 ? "" : "s"}`,
+    sync: {
+      ahead: (n) => `${n} commit${n === 1 ? "" : "s"} ${n === 1 ? "local" : "locaux"} non pouss\xE9${n === 1 ? "" : "s"}`,
+      behind: (n) => `${n} commit${n === 1 ? "" : "s"} distant${n === 1 ? "" : "s"} non r\xE9cup\xE9r\xE9${n === 1 ? "" : "s"}`
+    },
     detached: "HEAD d\xE9tach\xE9e",
     emptyRepo: "aucun commit",
     state: {
@@ -320,6 +332,10 @@ var LOCALES = {
     refresh: "Aktualisieren",
     openFullView: "Vollansicht \xF6ffnen",
     commitCount: (n) => `${n} Commit${n === 1 ? "" : "s"}`,
+    sync: {
+      ahead: (n) => `${n} lokale${n === 1 ? "r" : ""} Commit${n === 1 ? "" : "s"} nicht gepusht`,
+      behind: (n) => `${n} Remote-Commit${n === 1 ? "" : "s"} nicht abgerufen`
+    },
     detached: "losgel\xF6ster HEAD",
     emptyRepo: "noch keine Commits",
     state: {
@@ -399,6 +415,18 @@ var LOCALES = {
       const f = m10 === 1 && m100 !== 11 ? "" : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? "\u0430" : "\u043E\u0432";
       return `${n} \u043A\u043E\u043C\u043C\u0438\u0442${f}`;
     },
+    sync: {
+      ahead: (n) => {
+        const r = PLURAL_RU.select(n);
+        const f = r === "one" ? "" : r === "few" ? "\u0430" : "\u043E\u0432";
+        return `${n} \u043A\u043E\u043C\u043C\u0438\u0442${f} \u043D\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D${r === "one" ? "" : "\u043E"}`;
+      },
+      behind: (n) => {
+        const r = PLURAL_RU.select(n);
+        const f = r === "one" ? "" : r === "few" ? "\u0430" : "\u043E\u0432";
+        return `${n} \u043A\u043E\u043C\u043C\u0438\u0442${f} \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D${r === "one" ? "" : "\u043E"}`;
+      }
+    },
     detached: "\u043E\u0442\u0434\u0435\u043B\u0451\u043D\u043D\u044B\u0439 HEAD",
     emptyRepo: "\u043A\u043E\u043C\u043C\u0438\u0442\u043E\u0432 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442",
     state: {
@@ -470,6 +498,10 @@ var LOCALES = {
     refresh: "\u66F4\u65B0",
     openFullView: "\u30D5\u30EB\u30D3\u30E5\u30FC\u3092\u958B\u304F",
     commitCount: (n) => `${n} \u4EF6\u306E\u30B3\u30DF\u30C3\u30C8`,
+    sync: {
+      ahead: (n) => `${n} \u4EF6\u306E\u30ED\u30FC\u30AB\u30EB\u30B3\u30DF\u30C3\u30C8\u304C\u672A\u30D7\u30C3\u30B7\u30E5`,
+      behind: (n) => `${n} \u4EF6\u306E\u30EA\u30E2\u30FC\u30C8\u30B3\u30DF\u30C3\u30C8\u304C\u672A\u53D6\u5F97`
+    },
     detached: "detached HEAD",
     emptyRepo: "\u30B3\u30DF\u30C3\u30C8\u306F\u307E\u3060\u3042\u308A\u307E\u305B\u3093",
     state: {
@@ -541,6 +573,10 @@ var LOCALES = {
     refresh: "\u5237\u65B0",
     openFullView: "\u6253\u5F00\u5B8C\u6574\u89C6\u56FE",
     commitCount: (n) => `${n} \u4E2A\u63D0\u4EA4`,
+    sync: {
+      ahead: (n) => `${n} \u4E2A\u672C\u5730\u63D0\u4EA4\u672A\u63A8\u9001`,
+      behind: (n) => `${n} \u4E2A\u8FDC\u7A0B\u63D0\u4EA4\u672A\u62C9\u53D6`
+    },
     detached: "\u5206\u79BB\u7684 HEAD",
     emptyRepo: "\u5C1A\u65E0\u63D0\u4EA4",
     state: {
@@ -612,6 +648,10 @@ var LOCALES = {
     refresh: "\u91CD\u65B0\u6574\u7406",
     openFullView: "\u958B\u555F\u5B8C\u6574\u6AA2\u8996",
     commitCount: (n) => `${n} \u500B\u63D0\u4EA4`,
+    sync: {
+      ahead: (n) => `${n} \u500B\u672C\u5730\u63D0\u4EA4\u672A\u63A8\u9001`,
+      behind: (n) => `${n} \u500B\u9060\u7AEF\u63D0\u4EA4\u672A\u62C9\u53D6`
+    },
     detached: "\u5206\u96E2\u7684 HEAD",
     emptyRepo: "\u5C1A\u7121\u63D0\u4EA4",
     state: {
@@ -686,6 +726,16 @@ var LOCALES = {
     refresh: "\u062A\u062D\u062F\u064A\u062B",
     openFullView: "\u0641\u062A\u062D \u0627\u0644\u0639\u0631\u0636 \u0627\u0644\u0643\u0627\u0645\u0644",
     commitCount: (n) => `${n} \u0645\u0646 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645\u0627\u062A`,
+    sync: {
+      ahead: (n) => {
+        const r = PLURAL_AR.select(n);
+        return r === "zero" ? "\u0644\u0627 \u0627\u0644\u062A\u0632\u0627\u0645\u0627\u062A \u0645\u062D\u0644\u064A\u0629 \u063A\u064A\u0631 \u0645\u062A\u0632\u0627\u0645\u0646\u0629" : r === "one" ? "\u0627\u0644\u062A\u0632\u0627\u0645 \u0645\u062D\u0644\u064A \u0648\u0627\u062D\u062F \u063A\u064A\u0631 \u0645\u062A\u0632\u0627\u0645\u0646" : r === "two" ? "\u0627\u0644\u062A\u0632\u0627\u0645\u0627\u0646 \u0645\u062D\u0644\u064A\u0627\u0646 \u063A\u064A\u0631 \u0645\u062A\u0632\u0627\u0645\u0646\u064A\u0646" : `${n} \u0627\u0644\u062A\u0632\u0627\u0645\u0627\u064B \u0645\u062D\u0644\u064A\u0627\u064B \u063A\u064A\u0631 \u0645\u062A\u0632\u0627\u0645\u0646`;
+      },
+      behind: (n) => {
+        const r = PLURAL_AR.select(n);
+        return r === "zero" ? "\u0644\u0627 \u0627\u0644\u062A\u0632\u0627\u0645\u0627\u062A \u0628\u0639\u064A\u062F\u0629 \u063A\u064A\u0631 \u0645\u0646\u0632\u0651\u0644\u0629" : r === "one" ? "\u0627\u0644\u062A\u0632\u0627\u0645 \u0628\u0639\u064A\u062F \u0648\u0627\u062D\u062F \u063A\u064A\u0631 \u0645\u0646\u0632\u0651\u0644" : r === "two" ? "\u0627\u0644\u062A\u0632\u0627\u0645\u0627\u0646 \u0628\u0639\u064A\u062F\u0627\u0646 \u063A\u064A\u0631 \u0645\u0646\u0632\u0651\u0644\u064A\u0646" : `${n} \u0627\u0644\u062A\u0632\u0627\u0645\u0627\u064B \u0628\u0639\u064A\u062F\u0627\u064B \u063A\u064A\u0631 \u0645\u0646\u0632\u0651\u0644`;
+      }
+    },
     detached: "HEAD \u0645\u0646\u0641\u0635\u0644",
     emptyRepo: "\u0644\u0627 \u062A\u0648\u062C\u062F \u0627\u0644\u062A\u0632\u0627\u0645\u0627\u062A \u0628\u0639\u062F",
     state: {
@@ -1665,6 +1715,93 @@ function Resizer({ label, onDelta }) {
   );
 }
 var clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+function PageHeader({ repo, commitCount, hasMore, showRemotes, t }) {
+  return /* @__PURE__ */ jsxs7("header", { className: "gg-header", children: [
+    /* @__PURE__ */ jsx7(Codicon4, { name: "git-branch", size: "0.9rem" }),
+    /* @__PURE__ */ jsx7("span", { className: "gg-header-title", children: repo?.name ?? t("pageTitle") }),
+    repo ? /* @__PURE__ */ jsx7("span", { className: "gg-header-branch", children: /* @__PURE__ */ jsx7("bdi", { children: repo.empty ? t("emptyRepo") : repo.branch ?? t("detached") }) }) : null,
+    commitCount ? /* @__PURE__ */ jsxs7("span", { className: "gg-header-count", children: [
+      t("commitCount", commitCount),
+      hasMore ? "+" : ""
+    ] }) : null,
+    /* @__PURE__ */ jsxs7("label", { className: "gg-remote-toggle", title: t("toggle.remotes"), children: [
+      /* @__PURE__ */ jsx7(
+        "input",
+        {
+          checked: showRemotes,
+          onChange: (e) => setShowRemotes(e.target.checked),
+          type: "checkbox"
+        }
+      ),
+      /* @__PURE__ */ jsx7(Codicon4, { name: "cloud", size: "0.8rem" }),
+      /* @__PURE__ */ jsx7("span", { children: t("toggle.remotes") })
+    ] }),
+    /* @__PURE__ */ jsx7(Tip4, { label: t("refresh"), children: /* @__PURE__ */ jsx7("button", { className: "gg-icon-btn", onClick: refreshAll, type: "button", children: /* @__PURE__ */ jsx7(Codicon4, { name: "refresh", size: "0.8rem" }) }) }),
+    repo?.upstream && repo.ahead != null && repo.behind != null ? /* @__PURE__ */ jsxs7("span", { className: "gg-sync", children: [
+      /* @__PURE__ */ jsx7(Tip4, { label: `${t("sync.ahead", repo.ahead)} (${repo.upstream})`, children: /* @__PURE__ */ jsxs7(
+        "span",
+        {
+          "aria-label": `${t("sync.ahead", repo.ahead)} (${repo.upstream})`,
+          className: `gg-sync-item${repo.ahead > 0 ? " gg-sync-active" : ""}`,
+          children: [
+            /* @__PURE__ */ jsx7(Codicon4, { name: "arrow-up", size: "0.75rem" }),
+            /* @__PURE__ */ jsx7("span", { children: repo.ahead })
+          ]
+        }
+      ) }),
+      /* @__PURE__ */ jsx7(Tip4, { label: `${t("sync.behind", repo.behind)} (${repo.upstream})`, children: /* @__PURE__ */ jsxs7(
+        "span",
+        {
+          "aria-label": `${t("sync.behind", repo.behind)} (${repo.upstream})`,
+          className: `gg-sync-item${repo.behind > 0 ? " gg-sync-active" : ""}`,
+          children: [
+            /* @__PURE__ */ jsx7(Codicon4, { name: "arrow-down", size: "0.75rem" }),
+            /* @__PURE__ */ jsx7("span", { children: repo.behind })
+          ]
+        }
+      ) })
+    ] }) : null,
+    /* @__PURE__ */ jsx7("span", { className: "gg-header-spacer" })
+  ] });
+}
+function CommitRow({ c, row, i, selected, showRemotes, t, locale, refsW, graphW, maxLanes }) {
+  const color = laneColor(row.color);
+  const cls = [
+    "gg-row",
+    selected ? "gg-row-selected" : "",
+    c.refs?.length ? "gg-row-hasrefs" : ""
+  ].join(" ");
+  return /* @__PURE__ */ jsxs7(
+    "div",
+    {
+      "aria-selected": selected,
+      className: cls,
+      onClick: () => selectCommit(c.sha),
+      onKeyDown: (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectCommit(c.sha);
+        }
+      },
+      role: "option",
+      style: { top: i * ROW_H, height: ROW_H },
+      tabIndex: -1,
+      title: c.subject,
+      children: [
+        /* @__PURE__ */ jsx7("div", { className: "gg-cell gg-cell-refs", style: { width: refsW }, children: /* @__PURE__ */ jsx7(RefChips, { refs: c.refs ?? [], color, showRemotes, t }) }),
+        /* @__PURE__ */ jsx7("div", { className: "gg-cell", style: { width: graphW }, children: /* @__PURE__ */ jsx7(GraphCell, { hasRefs: Boolean(c.refs?.length), lanes: maxLanes, row }) }),
+        /* @__PURE__ */ jsxs7("div", { className: "gg-cell gg-cell-msg", style: { flex: 1 }, children: [
+          /* @__PURE__ */ jsx7("span", { className: "gg-msg-subject", title: c.subject, children: c.subject }),
+          /* @__PURE__ */ jsxs7("span", { className: "gg-msg-meta", children: [
+            /* @__PURE__ */ jsx7("bdi", { children: c.author }),
+            " \xB7 ",
+            relativeTime(c.timestamp * 1e3, Date.now(), locale)
+          ] })
+        ] })
+      ]
+    }
+  );
+}
 function GitGuiPage() {
   const t = usePluginI18n5("git-gui");
   const { locale } = useI18n2();
@@ -1710,29 +1847,16 @@ function GitGuiPage() {
   );
   const visible = rows.slice(windowing.start, windowing.end);
   return /* @__PURE__ */ jsxs7("div", { className: "gg-root", children: [
-    /* @__PURE__ */ jsxs7("header", { className: "gg-header", children: [
-      /* @__PURE__ */ jsx7(Codicon4, { name: "git-branch", size: "0.9rem" }),
-      /* @__PURE__ */ jsx7("span", { className: "gg-header-title", children: repo?.name ?? t("pageTitle") }),
-      repo ? /* @__PURE__ */ jsx7("span", { className: "gg-header-branch", children: /* @__PURE__ */ jsx7("bdi", { children: repo.empty ? t("emptyRepo") : repo.branch ?? t("detached") }) }) : null,
-      commits.length ? /* @__PURE__ */ jsxs7("span", { className: "gg-header-count", children: [
-        t("commitCount", commits.length),
-        graph.hasMore ? "+" : ""
-      ] }) : null,
-      /* @__PURE__ */ jsxs7("label", { className: "gg-remote-toggle", title: t("toggle.remotes"), children: [
-        /* @__PURE__ */ jsx7(
-          "input",
-          {
-            checked: showRemotes,
-            onChange: (e) => setShowRemotes(e.target.checked),
-            type: "checkbox"
-          }
-        ),
-        /* @__PURE__ */ jsx7(Codicon4, { name: "cloud", size: "0.8rem" }),
-        /* @__PURE__ */ jsx7("span", { children: t("toggle.remotes") })
-      ] }),
-      /* @__PURE__ */ jsx7(Tip4, { label: t("refresh"), children: /* @__PURE__ */ jsx7("button", { className: "gg-icon-btn", onClick: refreshAll, type: "button", children: /* @__PURE__ */ jsx7(Codicon4, { name: "refresh", size: "0.8rem" }) }) }),
-      /* @__PURE__ */ jsx7("span", { className: "gg-header-spacer" })
-    ] }),
+    /* @__PURE__ */ jsx7(
+      PageHeader,
+      {
+        commitCount: commits.length,
+        hasMore: graph.hasMore,
+        repo,
+        showRemotes,
+        t
+      }
+    ),
     /* @__PURE__ */ jsxs7(
       BackendGate,
       {
@@ -1766,42 +1890,21 @@ function GitGuiPage() {
                 tabIndex: 0,
                 children: [
                   /* @__PURE__ */ jsx7("div", { className: "gg-rows", style: { height: windowing.totalHeight }, children: visible.map((row, vi) => {
-                    const i = windowing.start + vi;
-                    const c = commits[i];
-                    const color = laneColor(row.color);
-                    const cls = [
-                      "gg-row",
-                      c.sha === selectedSha ? "gg-row-selected" : "",
-                      c.refs?.length ? "gg-row-hasrefs" : ""
-                    ].join(" ");
-                    return /* @__PURE__ */ jsxs7(
-                      "div",
+                    const n = windowing.start + vi;
+                    const c = commits[n];
+                    return /* @__PURE__ */ jsx7(
+                      CommitRow,
                       {
-                        "aria-selected": c.sha === selectedSha,
-                        className: cls,
-                        onClick: () => selectCommit(c.sha),
-                        onKeyDown: (e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            selectCommit(c.sha);
-                          }
-                        },
-                        role: "option",
-                        style: { top: i * ROW_H, height: ROW_H },
-                        tabIndex: -1,
-                        title: c.subject,
-                        children: [
-                          /* @__PURE__ */ jsx7("div", { className: "gg-cell gg-cell-refs", style: { width: colWidths.refs }, children: /* @__PURE__ */ jsx7(RefChips, { refs: c.refs ?? [], color, showRemotes, t }) }),
-                          /* @__PURE__ */ jsx7("div", { className: "gg-cell", style: { width: graphW }, children: /* @__PURE__ */ jsx7(GraphCell, { hasRefs: Boolean(c.refs?.length), lanes: maxLanes, row }) }),
-                          /* @__PURE__ */ jsxs7("div", { className: "gg-cell gg-cell-msg", style: { flex: 1 }, children: [
-                            /* @__PURE__ */ jsx7("span", { className: "gg-msg-subject", title: c.subject, children: c.subject }),
-                            /* @__PURE__ */ jsxs7("span", { className: "gg-msg-meta", children: [
-                              /* @__PURE__ */ jsx7("bdi", { children: c.author }),
-                              " \xB7 ",
-                              relativeTime(c.timestamp * 1e3, Date.now(), locale)
-                            ] })
-                          ] })
-                        ]
+                        c,
+                        graphW,
+                        i: n,
+                        locale,
+                        maxLanes,
+                        refsW: colWidths.refs,
+                        row,
+                        selected: c.sha === selectedSha,
+                        showRemotes,
+                        t
                       },
                       c.sha
                     );
@@ -1822,7 +1925,7 @@ function GitGuiPage() {
 }
 
 // desktop-src/styles.css
-var styles_default = "/* SPDX-FileCopyrightText: 2026 Miguel Euraque\n   SPDX-License-Identifier: MIT */\n/* Git Gui plugin styles \u2014 the plugin's own design language on top of Hermes\n * theme variables only. All classes are `gg-` prefixed and scoped under\n * `.gg-root`; no Tailwind utilities (runtime plugins aren't in core's CSS\n * build). Lane colors come from the SDK's PROFILE_SWATCHES (inline style),\n * not from this file. */\n\n.gg-root {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  min-height: 0;\n  overflow: hidden;\n  color: var(--ui-text-primary);\n  font-size: 0.8125rem;\n}\n\n.gg-header {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  padding: 0.375rem 0.75rem;\n  /* Reserve the titlebar's window-control area so long names can't slide the\n   * controls back under Hermes Desktop's minimize/maximize/close buttons. */\n  padding-inline-end: max(0.75rem, var(--titlebar-tools-right, 0.75rem));\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  flex: none;\n}\n/* Labels absorb the shrink; the leading icon keeps its size. */\n.gg-header > .codicon { flex: none; }\n.gg-header-title {\n  font-weight: 600;\n  font-size: 0.8125rem;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.gg-header-branch {\n  color: var(--ui-text-secondary);\n  font-size: 0.75rem;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.gg-header-count { color: var(--ui-text-tertiary); font-size: 0.75rem; flex: none; white-space: nowrap; }\n.gg-header-spacer { flex: 1; }\n\n.gg-colheads {\n  display: flex;\n  flex: none;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  color: var(--ui-text-quaternary);\n  font-size: 0.625rem;\n  font-weight: 600;\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n  user-select: none;\n}\n.gg-colhead {\n  display: flex;\n  align-items: center;\n  padding: 0.25rem 0.5rem;\n  min-width: 0;\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n}\n\n.gg-body { display: flex; flex: 1; min-height: 0; }\n.gg-scroll { flex: 1; overflow: auto; position: relative; outline: none; }\n.gg-rows { position: relative; }\n\n.gg-row {\n  position: absolute;\n  inset-inline-start: 0;\n  width: 100%;\n  display: flex;\n  align-items: stretch;\n  cursor: default;\n}\n.gg-row:hover { background: var(--ui-row-hover-background); }\n.gg-row-selected,\n.gg-row-selected:hover { background: var(--ui-row-active-background); }\n.gg-row-hasrefs { background: color-mix(in srgb, var(--ui-accent) 3%, transparent); }\n.gg-row-hasrefs:hover { background: color-mix(in srgb, var(--ui-accent) 6%, transparent); }\n\n.gg-cell { display: flex; align-items: center; min-width: 0; overflow: hidden; }\n.gg-cell-refs { gap: 0.25rem; padding-inline: 0.375rem; position: relative; }\n.gg-cell-graph { flex: none; }\n.gg-cell-msg { padding-inline: 0.5rem; gap: 0.5rem; }\n\n.gg-resizer {\n  flex: none;\n  width: 5px;\n  margin-inline-start: -3px;\n  cursor: col-resize;\n  z-index: 2;\n}\n.gg-resizer:hover,\n.gg-resizer-active { background: var(--ui-sash-hover-background); }\n\n.gg-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  max-width: 100%;\n  padding: 0 0.375rem;\n  border-inline-start: 3px solid var(--gg-chip-color, transparent);\n  border-radius: 3px;\n  background: color-mix(in srgb, var(--gg-chip-color, transparent) 14%, transparent);\n  color: var(--ui-text-primary);\n  font-size: 0.6875rem;\n  line-height: 1.25rem;\n  white-space: nowrap;\n  flex: none;\n}\n.gg-chip-name { overflow: hidden; text-overflow: ellipsis; }\n.gg-chip-current { font-weight: 700; }\n.gg-chip-remote { opacity: 0.85; }\n.gg-chip-more {\n  color: var(--ui-text-tertiary);\n  background: var(--ui-bg-tertiary);\n  border-inline-start-color: transparent;\n}\n/* guide line from the last chip to the graph lane */\n.gg-chip-line {\n  position: absolute;\n  inset-inline-end: 0;\n  top: 50%;\n  width: 0.5rem;\n  height: 1px;\n  background: var(--gg-chip-color, transparent);\n  opacity: 0.5;\n}\n\n.gg-msg-subject {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  flex: 1;\n  min-width: 0;\n}\n.gg-msg-meta {\n  flex: none;\n  color: var(--ui-text-tertiary);\n  font-size: 0.75rem;\n  white-space: nowrap;\n}\n\n.gg-loading-more {\n  padding: 0.5rem;\n  text-align: center;\n  color: var(--ui-text-quaternary);\n  font-size: 0.75rem;\n}\n\n/* --- drawer ------------------------------------------------------------- */\n\n.gg-drawer {\n  flex: none;\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  border-inline-start: 1px solid var(--ui-stroke-tertiary);\n  background: var(--ui-bg-chrome);\n}\n.gg-drawer-slot { display: flex; height: 100%; flex: none; }\n.gg-remote-toggle {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  font-size: 0.6875rem;\n  color: var(--ui-text-tertiary);\n  cursor: pointer;\n  user-select: none;\n  flex: none;\n  white-space: nowrap;\n  margin-inline-start: 0.25rem;\n}\n.gg-drawer-collapsed {\n  flex: none;\n  display: flex;\n  align-items: flex-start;\n  justify-content: center;\n  padding-top: 0.5rem;\n  border-inline-start: 1px solid var(--ui-stroke-tertiary);\n}\n.gg-drawer-head {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  padding: 0.375rem 0.5rem;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  flex: none;\n}\n.gg-drawer-title { font-weight: 600; font-size: 0.75rem; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.gg-drawer-body { flex: 1; overflow: auto; padding: 0.625rem 0.75rem; min-height: 0; }\n\n.gg-subject { font-size: 0.875rem; font-weight: 600; overflow-wrap: anywhere; }\n.gg-bodytext {\n  margin-top: 0.5rem;\n  white-space: pre-wrap;\n  color: var(--ui-text-secondary);\n  font-size: 0.75rem;\n  overflow-wrap: anywhere;\n}\n.gg-meta { margin-top: 0.625rem; display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.75rem; }\n.gg-meta-row { display: flex; gap: 0.375rem; }\n.gg-meta-label { color: var(--ui-text-tertiary); flex: none; width: 4.5rem; }\n.gg-meta-value { min-width: 0; overflow-wrap: anywhere; }\n.gg-parents { display: flex; gap: 0.375rem; flex-wrap: wrap; }\n.gg-parent-link {\n  color: var(--ui-accent);\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.75rem;\n  cursor: pointer;\n  background: none;\n  border: none;\n  padding: 0;\n}\n.gg-parent-link:hover { text-decoration: underline; }\n.gg-sha { font-family: var(--dt-font-mono, monospace); }\n\n/* Merge / octopus parent switcher \u2014 compact pills that wrap for 3+ parents. */\n.gg-parent-compare {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  flex-wrap: wrap;\n  min-width: 0;\n  margin-top: 0.625rem;\n  font-size: 0.6875rem;\n}\n.gg-parent-compare-label { color: var(--ui-text-tertiary); flex: none; }\n.gg-parent-pills { display: flex; flex-wrap: wrap; gap: 0.25rem; min-width: 0; }\n.gg-parent-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  min-width: 0;\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.6875rem;\n  line-height: 1.4;\n  padding: 0.0625rem 0.375rem;\n  border: 1px solid var(--ui-stroke-secondary);\n  border-radius: 999px;\n  background: transparent;\n  color: var(--ui-text-tertiary);\n  cursor: pointer;\n  white-space: nowrap;\n}\n.gg-parent-pill:hover {\n  color: var(--ui-text-primary);\n  border-color: color-mix(in srgb, var(--ui-accent) 45%, var(--ui-stroke-secondary));\n}\n.gg-parent-pill bdi { overflow: hidden; text-overflow: ellipsis; }\n.gg-parent-pill.gg-view-btn-on {\n  background: var(--ui-bg-tertiary);\n  border-color: var(--ui-accent);\n  color: var(--ui-text-primary);\n}\n\n.gg-files-head {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  margin-top: 0.875rem;\n  margin-bottom: 0.375rem;\n}\n.gg-files-count { font-size: 0.75rem; color: var(--ui-text-secondary); flex: 1; }\n.gg-view-toggle { display: flex; gap: 0.125rem; }\n.gg-view-btn {\n  border: 1px solid var(--ui-stroke-secondary);\n  background: transparent;\n  color: var(--ui-text-tertiary);\n  font-size: 0.6875rem;\n  padding: 0.125rem 0.5rem;\n  cursor: pointer;\n}\n.gg-view-btn:first-child { border-radius: 3px 0 0 3px; border-inline-end: none; }\n.gg-view-btn:last-child { border-radius: 0 3px 3px 0; }\nhtml[dir='rtl'] .gg-view-btn:first-child { border-radius: 0 3px 3px 0; border-inline-end: 1px solid var(--ui-stroke-secondary); }\nhtml[dir='rtl'] .gg-view-btn:last-child { border-radius: 3px 0 0 3px; border-inline-end: none; }\n.gg-view-btn-on { background: var(--ui-bg-tertiary); color: var(--ui-text-primary); }\n\n.gg-file {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  padding: 0.125rem 0.25rem;\n  border-radius: 3px;\n  cursor: pointer;\n  /* it is a <button>: strip the UA chrome so it looks like a plain row */\n  width: 100%;\n  border: none;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  text-align: start;\n  font-size: 0.75rem;\n  min-width: 0;\n}\n.gg-file:hover { background: var(--ui-row-hover-background); }\n.gg-file-status {\n  flex: none;\n  width: 1rem;\n  text-align: center;\n  font-weight: 700;\n  font-size: 0.6875rem;\n}\n.gg-file-status-A { color: var(--ui-green); }\n.gg-file-status-M { color: var(--ui-yellow); }\n.gg-file-status-D { color: var(--ui-red); }\n.gg-file-status-R,\n.gg-file-status-C { color: var(--ui-blue); }\n.gg-file-status-T { color: var(--ui-text-tertiary); }\n.gg-file-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.gg-file-dir { color: var(--ui-text-tertiary); }\n.gg-file-stats { flex: none; font-size: 0.6875rem; color: var(--ui-text-tertiary); font-variant-numeric: tabular-nums; }\n.gg-file-add { color: var(--ui-green); }\n.gg-file-del { color: var(--ui-red); }\n.gg-tree-indent { flex: none; }\n\n/* --- diff --------------------------------------------------------------- */\n\n.gg-diff {\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.6875rem;\n  line-height: 1.35;\n  overflow-x: auto;\n  white-space: pre;\n  margin-top: 0.5rem;\n}\n\n/* Header above the diff: back link + file path, then (merges only) the\n   parent switcher. */\n.gg-diff-head {\n  display: flex;\n  flex-direction: column;\n  gap: 0.375rem;\n  min-width: 0;\n  margin-bottom: 0.25rem;\n}\n.gg-diff-head-row {\n  display: flex;\n  align-items: baseline;\n  gap: 0.5rem;\n  min-width: 0;\n}\n.gg-diff-file {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.75rem;\n  color: var(--ui-text-secondary);\n}\n.gg-diff-head .gg-parent-compare { margin-top: 0; }\n.gg-diff-line { min-width: max-content; padding-inline: 0.25rem; }\n.gg-diff-add { background: var(--ui-diff-add-background); color: var(--ui-diff-add-foreground); }\n.gg-diff-del { background: var(--ui-diff-remove-background); color: var(--ui-diff-remove-foreground); }\n.gg-diff-hunk { color: var(--ui-text-tertiary); }\n.gg-diff-meta { color: var(--ui-text-quaternary); }\n.gg-diff-notice {\n  padding: 0.375rem 0.5rem;\n  color: var(--ui-text-tertiary);\n  font-size: 0.75rem;\n  background: var(--ui-bg-tertiary);\n  border-radius: 3px;\n  margin-top: 0.5rem;\n}\n\n/* --- gate / misc --------------------------------------------------------- */\n\n.gg-gate { display: grid; place-items: center; min-height: 8rem; text-align: center; height: 100%; }\n.gg-gate-inner > * + * { margin-top: 0.75rem; }\n.gg-pane {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  overflow: hidden;\n  font-size: 0.8125rem;\n}\n.gg-pane-head {\n  display: flex;\n  align-items: center;\n  gap: 0.25rem;\n  padding: 0.25rem 0.5rem;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  flex: none;\n}\n.gg-pane-body { flex: 1; overflow: auto; min-height: 0; }\n.gg-pane-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; }\n.gg-pane-title .gg-repo-sub { display: inline; margin: 0; }\n.gg-prow {\n  display: flex;\n  align-items: center;\n  height: 24px;\n  cursor: default;\n  /* it is a <button>: strip the UA chrome so it looks like a plain row */\n  padding: 0;\n  border: none;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  text-align: start;\n}\n.gg-prow:hover { background: var(--ui-row-hover-background); }\n.gg-prow-graph { flex: none; overflow: hidden; }\n.gg-prow-subject {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-size: 0.75rem;\n  padding-inline: 0.25rem;\n}\n.gg-prow .gg-chip { font-size: 0.625rem; line-height: 1rem; padding: 0 0.25rem; }\n.gg-repo { padding: 0.625rem 0.75rem; }\n.gg-repo-name { font-weight: 600; }\n.gg-repo-sub { margin-top: 0.125rem; font-size: 0.75rem; color: var(--ui-text-secondary); }\n.gg-icon-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  flex: none;\n  width: 1.375rem;\n  height: 1.375rem;\n  border: none;\n  border-radius: 4px;\n  background: transparent;\n  color: var(--ui-text-secondary);\n  cursor: pointer;\n}\n.gg-icon-btn:hover { background: var(--ui-control-hover-background); color: var(--ui-text-primary); }\n";
+var styles_default = "/* SPDX-FileCopyrightText: 2026 Miguel Euraque\n   SPDX-License-Identifier: MIT */\n/* Git Gui plugin styles \u2014 the plugin's own design language on top of Hermes\n * theme variables only. All classes are `gg-` prefixed and scoped under\n * `.gg-root`; no Tailwind utilities (runtime plugins aren't in core's CSS\n * build). Lane colors come from the SDK's PROFILE_SWATCHES (inline style),\n * not from this file. */\n\n.gg-root {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  min-height: 0;\n  overflow: hidden;\n  color: var(--ui-text-primary);\n  font-size: 0.8125rem;\n}\n\n.gg-header {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  padding: 0.375rem 0.75rem;\n  /* Reserve the titlebar's window-control area so long names can't slide the\n   * controls back under Hermes Desktop's minimize/maximize/close buttons. */\n  padding-inline-end: max(0.75rem, var(--titlebar-tools-right, 0.75rem));\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  flex: none;\n}\n/* Labels absorb the shrink; the leading icon keeps its size. */\n.gg-header > .codicon { flex: none; }\n.gg-header-title {\n  font-weight: 600;\n  font-size: 0.8125rem;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.gg-header-branch {\n  color: var(--ui-text-secondary);\n  font-size: 0.75rem;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.gg-header-count { color: var(--ui-text-tertiary); font-size: 0.75rem; flex: none; white-space: nowrap; }\n/* Read-only upstream drift: ahead/behind counters sit next to refresh and keep\n   their size so the flexible labels absorb the shrink instead. */\n.gg-sync {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.375rem;\n  flex: none;\n  white-space: nowrap;\n}\n.gg-sync-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.125rem;\n  font-size: 0.6875rem;\n  font-variant-numeric: tabular-nums;\n  color: var(--ui-text-tertiary);\n  user-select: none;\n}\n.gg-sync-active { color: var(--ui-text-primary); font-weight: 600; }\n.gg-header-spacer { flex: 1; }\n\n.gg-colheads {\n  display: flex;\n  flex: none;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  color: var(--ui-text-quaternary);\n  font-size: 0.625rem;\n  font-weight: 600;\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n  user-select: none;\n}\n.gg-colhead {\n  display: flex;\n  align-items: center;\n  padding: 0.25rem 0.5rem;\n  min-width: 0;\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n}\n\n.gg-body { display: flex; flex: 1; min-height: 0; }\n.gg-scroll { flex: 1; overflow: auto; position: relative; outline: none; }\n.gg-rows { position: relative; }\n\n.gg-row {\n  position: absolute;\n  inset-inline-start: 0;\n  width: 100%;\n  display: flex;\n  align-items: stretch;\n  cursor: default;\n}\n.gg-row:hover { background: var(--ui-row-hover-background); }\n.gg-row-selected,\n.gg-row-selected:hover { background: var(--ui-row-active-background); }\n.gg-row-hasrefs { background: color-mix(in srgb, var(--ui-accent) 3%, transparent); }\n.gg-row-hasrefs:hover { background: color-mix(in srgb, var(--ui-accent) 6%, transparent); }\n\n.gg-cell { display: flex; align-items: center; min-width: 0; overflow: hidden; }\n.gg-cell-refs { gap: 0.25rem; padding-inline: 0.375rem; position: relative; }\n.gg-cell-graph { flex: none; }\n.gg-cell-msg { padding-inline: 0.5rem; gap: 0.5rem; }\n\n.gg-resizer {\n  flex: none;\n  width: 5px;\n  margin-inline-start: -3px;\n  cursor: col-resize;\n  z-index: 2;\n}\n.gg-resizer:hover,\n.gg-resizer-active { background: var(--ui-sash-hover-background); }\n\n.gg-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  max-width: 100%;\n  padding: 0 0.375rem;\n  border-inline-start: 3px solid var(--gg-chip-color, transparent);\n  border-radius: 3px;\n  background: color-mix(in srgb, var(--gg-chip-color, transparent) 14%, transparent);\n  color: var(--ui-text-primary);\n  font-size: 0.6875rem;\n  line-height: 1.25rem;\n  white-space: nowrap;\n  flex: none;\n}\n.gg-chip-name { overflow: hidden; text-overflow: ellipsis; }\n.gg-chip-current { font-weight: 700; }\n.gg-chip-remote { opacity: 0.85; }\n.gg-chip-more {\n  color: var(--ui-text-tertiary);\n  background: var(--ui-bg-tertiary);\n  border-inline-start-color: transparent;\n}\n/* guide line from the last chip to the graph lane */\n.gg-chip-line {\n  position: absolute;\n  inset-inline-end: 0;\n  top: 50%;\n  width: 0.5rem;\n  height: 1px;\n  background: var(--gg-chip-color, transparent);\n  opacity: 0.5;\n}\n\n.gg-msg-subject {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  flex: 1;\n  min-width: 0;\n}\n.gg-msg-meta {\n  flex: none;\n  color: var(--ui-text-tertiary);\n  font-size: 0.75rem;\n  white-space: nowrap;\n}\n\n.gg-loading-more {\n  padding: 0.5rem;\n  text-align: center;\n  color: var(--ui-text-quaternary);\n  font-size: 0.75rem;\n}\n\n/* --- drawer ------------------------------------------------------------- */\n\n.gg-drawer {\n  flex: none;\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  border-inline-start: 1px solid var(--ui-stroke-tertiary);\n  background: var(--ui-bg-chrome);\n}\n.gg-drawer-slot { display: flex; height: 100%; flex: none; }\n.gg-remote-toggle {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  font-size: 0.6875rem;\n  color: var(--ui-text-tertiary);\n  cursor: pointer;\n  user-select: none;\n  flex: none;\n  white-space: nowrap;\n  margin-inline-start: 0.25rem;\n}\n.gg-drawer-collapsed {\n  flex: none;\n  display: flex;\n  align-items: flex-start;\n  justify-content: center;\n  padding-top: 0.5rem;\n  border-inline-start: 1px solid var(--ui-stroke-tertiary);\n}\n.gg-drawer-head {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  padding: 0.375rem 0.5rem;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  flex: none;\n}\n.gg-drawer-title { font-weight: 600; font-size: 0.75rem; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.gg-drawer-body { flex: 1; overflow: auto; padding: 0.625rem 0.75rem; min-height: 0; }\n\n.gg-subject { font-size: 0.875rem; font-weight: 600; overflow-wrap: anywhere; }\n.gg-bodytext {\n  margin-top: 0.5rem;\n  white-space: pre-wrap;\n  color: var(--ui-text-secondary);\n  font-size: 0.75rem;\n  overflow-wrap: anywhere;\n}\n.gg-meta { margin-top: 0.625rem; display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.75rem; }\n.gg-meta-row { display: flex; gap: 0.375rem; }\n.gg-meta-label { color: var(--ui-text-tertiary); flex: none; width: 4.5rem; }\n.gg-meta-value { min-width: 0; overflow-wrap: anywhere; }\n.gg-parents { display: flex; gap: 0.375rem; flex-wrap: wrap; }\n.gg-parent-link {\n  color: var(--ui-accent);\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.75rem;\n  cursor: pointer;\n  background: none;\n  border: none;\n  padding: 0;\n}\n.gg-parent-link:hover { text-decoration: underline; }\n.gg-sha { font-family: var(--dt-font-mono, monospace); }\n\n/* Merge / octopus parent switcher \u2014 compact pills that wrap for 3+ parents. */\n.gg-parent-compare {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  flex-wrap: wrap;\n  min-width: 0;\n  margin-top: 0.625rem;\n  font-size: 0.6875rem;\n}\n.gg-parent-compare-label { color: var(--ui-text-tertiary); flex: none; }\n.gg-parent-pills { display: flex; flex-wrap: wrap; gap: 0.25rem; min-width: 0; }\n.gg-parent-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  min-width: 0;\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.6875rem;\n  line-height: 1.4;\n  padding: 0.0625rem 0.375rem;\n  border: 1px solid var(--ui-stroke-secondary);\n  border-radius: 999px;\n  background: transparent;\n  color: var(--ui-text-tertiary);\n  cursor: pointer;\n  white-space: nowrap;\n}\n.gg-parent-pill:hover {\n  color: var(--ui-text-primary);\n  border-color: color-mix(in srgb, var(--ui-accent) 45%, var(--ui-stroke-secondary));\n}\n.gg-parent-pill bdi { overflow: hidden; text-overflow: ellipsis; }\n.gg-parent-pill.gg-view-btn-on {\n  background: var(--ui-bg-tertiary);\n  border-color: var(--ui-accent);\n  color: var(--ui-text-primary);\n}\n\n.gg-files-head {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  margin-top: 0.875rem;\n  margin-bottom: 0.375rem;\n}\n.gg-files-count { font-size: 0.75rem; color: var(--ui-text-secondary); flex: 1; }\n.gg-view-toggle { display: flex; gap: 0.125rem; }\n.gg-view-btn {\n  border: 1px solid var(--ui-stroke-secondary);\n  background: transparent;\n  color: var(--ui-text-tertiary);\n  font-size: 0.6875rem;\n  padding: 0.125rem 0.5rem;\n  cursor: pointer;\n}\n.gg-view-btn:first-child { border-radius: 3px 0 0 3px; border-inline-end: none; }\n.gg-view-btn:last-child { border-radius: 0 3px 3px 0; }\nhtml[dir='rtl'] .gg-view-btn:first-child { border-radius: 0 3px 3px 0; border-inline-end: 1px solid var(--ui-stroke-secondary); }\nhtml[dir='rtl'] .gg-view-btn:last-child { border-radius: 3px 0 0 3px; border-inline-end: none; }\n.gg-view-btn-on { background: var(--ui-bg-tertiary); color: var(--ui-text-primary); }\n\n.gg-file {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  padding: 0.125rem 0.25rem;\n  border-radius: 3px;\n  cursor: pointer;\n  /* it is a <button>: strip the UA chrome so it looks like a plain row */\n  width: 100%;\n  border: none;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  text-align: start;\n  font-size: 0.75rem;\n  min-width: 0;\n}\n.gg-file:hover { background: var(--ui-row-hover-background); }\n.gg-file-status {\n  flex: none;\n  width: 1rem;\n  text-align: center;\n  font-weight: 700;\n  font-size: 0.6875rem;\n}\n.gg-file-status-A { color: var(--ui-green); }\n.gg-file-status-M { color: var(--ui-yellow); }\n.gg-file-status-D { color: var(--ui-red); }\n.gg-file-status-R,\n.gg-file-status-C { color: var(--ui-blue); }\n.gg-file-status-T { color: var(--ui-text-tertiary); }\n.gg-file-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.gg-file-dir { color: var(--ui-text-tertiary); }\n.gg-file-stats { flex: none; font-size: 0.6875rem; color: var(--ui-text-tertiary); font-variant-numeric: tabular-nums; }\n.gg-file-add { color: var(--ui-green); }\n.gg-file-del { color: var(--ui-red); }\n.gg-tree-indent { flex: none; }\n\n/* --- diff --------------------------------------------------------------- */\n\n.gg-diff {\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.6875rem;\n  line-height: 1.35;\n  overflow-x: auto;\n  white-space: pre;\n  margin-top: 0.5rem;\n}\n\n/* Header above the diff: back link + file path, then (merges only) the\n   parent switcher. */\n.gg-diff-head {\n  display: flex;\n  flex-direction: column;\n  gap: 0.375rem;\n  min-width: 0;\n  margin-bottom: 0.25rem;\n}\n.gg-diff-head-row {\n  display: flex;\n  align-items: baseline;\n  gap: 0.5rem;\n  min-width: 0;\n}\n.gg-diff-file {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.75rem;\n  color: var(--ui-text-secondary);\n}\n.gg-diff-head .gg-parent-compare { margin-top: 0; }\n.gg-diff-line { min-width: max-content; padding-inline: 0.25rem; }\n.gg-diff-add { background: var(--ui-diff-add-background); color: var(--ui-diff-add-foreground); }\n.gg-diff-del { background: var(--ui-diff-remove-background); color: var(--ui-diff-remove-foreground); }\n.gg-diff-hunk { color: var(--ui-text-tertiary); }\n.gg-diff-meta { color: var(--ui-text-quaternary); }\n.gg-diff-notice {\n  padding: 0.375rem 0.5rem;\n  color: var(--ui-text-tertiary);\n  font-size: 0.75rem;\n  background: var(--ui-bg-tertiary);\n  border-radius: 3px;\n  margin-top: 0.5rem;\n}\n\n/* --- gate / misc --------------------------------------------------------- */\n\n.gg-gate { display: grid; place-items: center; min-height: 8rem; text-align: center; height: 100%; }\n.gg-gate-inner > * + * { margin-top: 0.75rem; }\n.gg-pane {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  overflow: hidden;\n  font-size: 0.8125rem;\n}\n.gg-pane-head {\n  display: flex;\n  align-items: center;\n  gap: 0.25rem;\n  padding: 0.25rem 0.5rem;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  flex: none;\n}\n.gg-pane-body { flex: 1; overflow: auto; min-height: 0; }\n.gg-pane-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; }\n.gg-pane-title .gg-repo-sub { display: inline; margin: 0; }\n.gg-prow {\n  display: flex;\n  align-items: center;\n  height: 24px;\n  cursor: default;\n  /* it is a <button>: strip the UA chrome so it looks like a plain row */\n  padding: 0;\n  border: none;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  text-align: start;\n}\n.gg-prow:hover { background: var(--ui-row-hover-background); }\n.gg-prow-graph { flex: none; overflow: hidden; }\n.gg-prow-subject {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-size: 0.75rem;\n  padding-inline: 0.25rem;\n}\n.gg-prow .gg-chip { font-size: 0.625rem; line-height: 1rem; padding: 0 0.25rem; }\n.gg-repo { padding: 0.625rem 0.75rem; }\n.gg-repo-name { font-weight: 600; }\n.gg-repo-sub { margin-top: 0.125rem; font-size: 0.75rem; color: var(--ui-text-secondary); }\n.gg-icon-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  flex: none;\n  width: 1.375rem;\n  height: 1.375rem;\n  border: none;\n  border-radius: 4px;\n  background: transparent;\n  color: var(--ui-text-secondary);\n  cursor: pointer;\n}\n.gg-icon-btn:hover { background: var(--ui-control-hover-background); color: var(--ui-text-primary); }\n";
 
 // desktop-src/index.jsx
 import { jsx as jsx8 } from "react/jsx-runtime";

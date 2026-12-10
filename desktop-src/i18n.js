@@ -65,6 +65,10 @@ export const LOCALES = {
     refresh: 'Refresh',
     openFullView: 'Open full view',
     commitCount: n => `${n} commit${n === 1 ? '' : 's'}`,
+    sync: {
+      ahead: n => `${n} local commit${n === 1 ? '' : 's'} not pushed`,
+      behind: n => `${n} remote commit${n === 1 ? '' : 's'} not pulled`
+    },
     detached: 'detached HEAD',
     emptyRepo: 'no commits yet',
     state: {
@@ -137,6 +141,10 @@ export const LOCALES = {
     refresh: 'Actualizar',
     openFullView: 'Abrir vista completa',
     commitCount: n => `${n} commit${n === 1 ? '' : 's'}`,
+    sync: {
+      ahead: n => `${n} commit${n === 1 ? '' : 's'} local${n === 1 ? '' : 'es'} sin sincronizar`,
+      behind: n => `${n} commit${n === 1 ? '' : 's'} remoto${n === 1 ? '' : 's'} sin descargar`
+    },
     detached: 'HEAD separado',
     emptyRepo: 'sin commits todavía',
     state: {
@@ -209,6 +217,10 @@ export const LOCALES = {
     refresh: 'Actualiser',
     openFullView: 'Ouvrir la vue complète',
     commitCount: n => `${n} commit${n === 1 ? '' : 's'}`,
+    sync: {
+      ahead: n => `${n} commit${n === 1 ? '' : 's'} ${n === 1 ? 'local' : 'locaux'} non poussé${n === 1 ? '' : 's'}`,
+      behind: n => `${n} commit${n === 1 ? '' : 's'} distant${n === 1 ? '' : 's'} non récupéré${n === 1 ? '' : 's'}`
+    },
     detached: 'HEAD détachée',
     emptyRepo: 'aucun commit',
     state: {
@@ -281,6 +293,10 @@ export const LOCALES = {
     refresh: 'Aktualisieren',
     openFullView: 'Vollansicht öffnen',
     commitCount: n => `${n} Commit${n === 1 ? '' : 's'}`,
+    sync: {
+      ahead: n => `${n} lokale${n === 1 ? 'r' : ''} Commit${n === 1 ? '' : 's'} nicht gepusht`,
+      behind: n => `${n} Remote-Commit${n === 1 ? '' : 's'} nicht abgerufen`
+    },
     detached: 'losgelöster HEAD',
     emptyRepo: 'noch keine Commits',
     state: {
@@ -357,6 +373,10 @@ export const LOCALES = {
       const f = m10 === 1 && m100 !== 11 ? '' : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? 'а' : 'ов'
       return `${n} коммит${f}`
     },
+    sync: {
+      ahead: n => { const r = PLURAL_RU.select(n); const f = r === 'one' ? '' : r === 'few' ? 'а' : 'ов'; return `${n} коммит${f} не отправлен${r === 'one' ? '' : 'о'}` },
+      behind: n => { const r = PLURAL_RU.select(n); const f = r === 'one' ? '' : r === 'few' ? 'а' : 'ов'; return `${n} коммит${f} не загружен${r === 'one' ? '' : 'о'}` }
+    },
     detached: 'отделённый HEAD',
     emptyRepo: 'коммитов пока нет',
     state: {
@@ -429,6 +449,10 @@ export const LOCALES = {
     refresh: '\u66f4\u65b0',
     openFullView: '\u30d5\u30eb\u30d3\u30e5\u30fc\u3092\u958b\u304f',
     commitCount: n => `${n} \u4ef6\u306e\u30b3\u30df\u30c3\u30c8`,
+    sync: {
+      ahead: n => `${n} \u4ef6\u306e\u30ed\u30fc\u30ab\u30eb\u30b3\u30df\u30c3\u30c8\u304c\u672a\u30d7\u30c3\u30b7\u30e5`,
+      behind: n => `${n} \u4ef6\u306e\u30ea\u30e2\u30fc\u30c8\u30b3\u30df\u30c3\u30c8\u304c\u672a\u53d6\u5f97`
+    },
     detached: 'detached HEAD',
     emptyRepo: '\u30b3\u30df\u30c3\u30c8\u306f\u307e\u3060\u3042\u308a\u307e\u305b\u3093',
     state: {
@@ -501,6 +525,10 @@ export const LOCALES = {
     refresh: '\u5237\u65b0',
     openFullView: '\u6253\u5f00\u5b8c\u6574\u89c6\u56fe',
     commitCount: n => `${n} \u4e2a\u63d0\u4ea4`,
+    sync: {
+      ahead: n => `${n} \u4e2a\u672c\u5730\u63d0\u4ea4\u672a\u63a8\u9001`,
+      behind: n => `${n} \u4e2a\u8fdc\u7a0b\u63d0\u4ea4\u672a\u62c9\u53d6`
+    },
     detached: '\u5206\u79bb\u7684 HEAD',
     emptyRepo: '\u5c1a\u65e0\u63d0\u4ea4',
     state: {
@@ -573,6 +601,10 @@ export const LOCALES = {
     refresh: '\u91cd\u65b0\u6574\u7406',
     openFullView: '\u958b\u555f\u5b8c\u6574\u6aa2\u8996',
     commitCount: n => `${n} \u500b\u63d0\u4ea4`,
+    sync: {
+      ahead: n => `${n} \u500b\u672c\u5730\u63d0\u4ea4\u672a\u63a8\u9001`,
+      behind: n => `${n} \u500b\u9060\u7aef\u63d0\u4ea4\u672a\u62c9\u53d6`
+    },
     detached: '\u5206\u96e2\u7684 HEAD',
     emptyRepo: '\u5c1a\u7121\u63d0\u4ea4',
     state: {
@@ -645,6 +677,10 @@ export const LOCALES = {
     refresh: 'تحديث',
     openFullView: 'فتح العرض الكامل',
     commitCount: n => `${n} من الالتزامات`,
+    sync: {
+      ahead: n => { const r = PLURAL_AR.select(n); return r === 'zero' ? 'لا التزامات محلية غير متزامنة' : r === 'one' ? 'التزام محلي واحد غير متزامن' : r === 'two' ? 'التزامان محليان غير متزامنين' : `${n} التزاماً محلياً غير متزامن` },
+      behind: n => { const r = PLURAL_AR.select(n); return r === 'zero' ? 'لا التزامات بعيدة غير منزّلة' : r === 'one' ? 'التزام بعيد واحد غير منزّل' : r === 'two' ? 'التزامان بعيدان غير منزّلين' : `${n} التزاماً بعيداً غير منزّل` }
+    },
     detached: 'HEAD منفصل',
     emptyRepo: 'لا توجد التزامات بعد',
     state: {

@@ -161,6 +161,38 @@ def _head_info(root: str) -> tuple[Optional[str], Optional[str]]:
     return sha, branch or None
 
 
+def _upstream_status(
+    root: str, head: Optional[str], branch: Optional[str],
+) -> tuple[Optional[str], Optional[int], Optional[int]]:
+    """``(upstream, ahead, behind)`` for the current branch, all ``None`` when
+    there is nothing to compare against.
+
+    ``upstream`` is the configured upstream's short name (``origin/main``).
+    ``ahead``/``behind`` count the commits only HEAD has / only the upstream has.
+    Strictly read-only: no fetch, so the remote-tracking ref is only as fresh as
+    the last fetch the user ran.
+    """
+    if head is None or branch is None:  # unborn branch or detached HEAD
+        return None, None, None
+    up = _try_git(root, ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}"])
+    upstream = _text(up).strip() if up is not None else ""
+    if not upstream:  # no upstream configured for this branch
+        return None, None, None
+    cnt = _try_git(root, ["rev-list", "--left-right", "--count", "@{upstream}...HEAD"])
+    if cnt is None:
+        return None, None, None
+    # --left-right --count prints "<left>\t<right>": left = upstream-only =
+    # behind, right = HEAD-only = ahead.
+    fields = _text(cnt).split()
+    if len(fields) != 2:
+        return None, None, None
+    try:
+        behind, ahead = int(fields[0]), int(fields[1])
+    except ValueError:
+        return None, None, None
+    return upstream, ahead, behind
+
+
 def _refs_hash(root: str, head: Optional[str], branch: Optional[str]) -> str:
     """Fingerprint of every ref + HEAD: changes when any ref moves, a commit
     lands, or HEAD switches branches — the client's cheap "did anything
@@ -281,13 +313,16 @@ def repo(cwd: str = Query(...)) -> dict[str, Any]:
     """Repo summary for ``cwd``. Not-a-repo is a normal answer, never an error."""
     if not cwd or not Path(cwd).is_dir():
         return {"isRepo": False, "root": None, "name": None, "head": None,
-                "branch": None, "detached": False, "empty": False, "refsHash": None}
+                "branch": None, "detached": False, "empty": False, "refsHash": None,
+                "upstream": None, "ahead": None, "behind": None}
     proc = _try_git(cwd, ["rev-parse", "--show-toplevel"])
     if proc is None:
         return {"isRepo": False, "root": None, "name": None, "head": None,
-                "branch": None, "detached": False, "empty": False, "refsHash": None}
+                "branch": None, "detached": False, "empty": False, "refsHash": None,
+                "upstream": None, "ahead": None, "behind": None}
     root = _text(proc).strip()
     head, branch = _head_info(root)
+    upstream, ahead, behind = _upstream_status(root, head, branch)
     return {
         "isRepo": True,
         "root": root,
@@ -297,6 +332,9 @@ def repo(cwd: str = Query(...)) -> dict[str, Any]:
         "detached": head is not None and branch is None,
         "empty": head is None,
         "refsHash": _refs_hash(root, head, branch),
+        "upstream": upstream,
+        "ahead": ahead,
+        "behind": behind,
     }
 
 

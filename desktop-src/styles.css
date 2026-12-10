@@ -46,6 +46,25 @@
   white-space: nowrap;
 }
 .gg-header-count { color: var(--ui-text-tertiary); font-size: 0.75rem; flex: none; white-space: nowrap; }
+/* Read-only upstream drift: ahead/behind counters sit next to refresh and keep
+   their size so the flexible labels absorb the shrink instead. */
+.gg-sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex: none;
+  white-space: nowrap;
+}
+.gg-sync-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-text-tertiary);
+  user-select: none;
+}
+.gg-sync-active { color: var(--ui-text-primary); font-weight: 600; }
 .gg-header-spacer { flex: 1; }
 
 .gg-colheads {
