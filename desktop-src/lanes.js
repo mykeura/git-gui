@@ -32,6 +32,18 @@
 
 const PALETTE_SIZE = 12
 
+// Graph column geometry — pure numbers, so the SVG cells, the column header and
+// the resizer all agree without pulling React in.
+export const LANE_W = 14
+export const GRAPH_PAD_X = 6
+// Wide enough for every locale's label (French GRAPHE ~45px) plus the header's
+// 16px padding, so the column head never clips at the minimum lane count.
+export const GRAPH_COL_MIN = 72
+
+export const graphWidth = maxLanes => (
+  Math.max(GRAPH_COL_MIN, GRAPH_PAD_X * 2 + Math.max(1, maxLanes) * LANE_W)
+)
+
 const cache = new WeakMap()
 
 export function layoutGraph(commits, { primary } = {}) {

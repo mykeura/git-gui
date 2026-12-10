@@ -5,7 +5,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { layoutGraph } from '../desktop-src/lanes.js'
+import {
+  GRAPH_COL_MIN,
+  GRAPH_PAD_X,
+  LANE_W,
+  graphWidth,
+  layoutGraph,
+} from '../desktop-src/lanes.js'
 
 let n = 0
 const sha = () => `s${(n++).toString(36).padStart(4, '0')}`
@@ -212,4 +218,32 @@ test('first three new colors follow the spread order 6, 3, 9', () => {
     commit(base, []),
   ])
   assert.deepEqual(rows.slice(1, 4).map(r => r.color), [6, 3, 9])
+})
+
+test('narrow lane counts never drop the graph column below GRAPH_COL_MIN', () => {
+  // 1-4 lanes are narrower than the widest locale's column head label
+  // ("GRAPHE"), so graphWidth must clamp up instead of clipping the header.
+  for (const lanes of [0, 1, 2, 3, 4]) {
+    assert.equal(
+      graphWidth(lanes),
+      GRAPH_COL_MIN,
+      `graphWidth(${lanes}) should clamp to GRAPH_COL_MIN`,
+    )
+  }
+  assert.equal(GRAPH_COL_MIN, 72)
+})
+
+test('graphWidth grows linearly once the lane geometry exceeds the minimum', () => {
+  assert.equal(graphWidth(5), GRAPH_PAD_X * 2 + 5 * LANE_W)
+  assert.equal(graphWidth(5), 82)
+  assert.equal(graphWidth(10), GRAPH_PAD_X * 2 + 10 * LANE_W)
+  assert.equal(graphWidth(10), 152)
+  // Strictly monotonic past the clamp: every extra lane widens the column.
+  for (const lanes of [6, 7, 8, 9, 11, 20]) {
+    assert.equal(
+      graphWidth(lanes) - graphWidth(lanes - 1),
+      LANE_W,
+      `graphWidth(${lanes}) should add exactly one lane width`,
+    )
+  }
 })

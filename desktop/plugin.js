@@ -1222,74 +1222,13 @@ function BackendGate({ status, message, onRetry, children }) {
 // desktop-src/graph.jsx
 import { useCallback, useEffect, useRef, useState as useState2 } from "react";
 import { PROFILE_SWATCHES } from "@hermes/plugin-sdk";
-import { jsx as jsx4, jsxs as jsxs4 } from "react/jsx-runtime";
-var LANE_W = 14;
-var ROW_H = 28;
-var PAD_X = 6;
-var laneColor = (i) => PROFILE_SWATCHES[(i + 8) % PROFILE_SWATCHES.length];
-var graphWidth = (maxLanes) => PAD_X * 2 + Math.max(1, maxLanes) * LANE_W;
-var laneX = (lane, laneW) => PAD_X + lane * laneW + laneW / 2;
-function renderEdge(e, row, x, mid, rowHeight) {
-  const stroke = laneColor(e.color);
-  if (e.type === "pass") {
-    return /* @__PURE__ */ jsx4("line", { x1: x(e.lane), y1: 0, x2: x(e.lane), y2: rowHeight, stroke, strokeWidth: 2 }, `p${e.lane}`);
-  }
-  if (e.type === "in") {
-    const x12 = x(e.fromLane);
-    const x22 = x(row.lane);
-    return e.fromLane === row.lane ? /* @__PURE__ */ jsx4("line", { x1: x12, y1: 0, x2: x22, y2: mid, stroke, strokeWidth: 2 }, `i${e.fromLane}`) : /* @__PURE__ */ jsx4("path", { d: `M ${x12} 0 C ${x12} ${mid}, ${x22} 0, ${x22} ${mid}`, stroke, strokeWidth: 2, fill: "none" }, `i${e.fromLane}`);
-  }
-  const x1 = x(row.lane);
-  const x2 = x(e.toLane);
-  return e.toLane === row.lane ? /* @__PURE__ */ jsx4("line", { x1, y1: mid, x2, y2: rowHeight, stroke, strokeWidth: 2 }, `o${e.toLane}`) : /* @__PURE__ */ jsx4("path", { d: `M ${x1} ${mid} C ${x1} ${rowHeight}, ${x2} ${mid}, ${x2} ${rowHeight}`, stroke, strokeWidth: 2, fill: "none" }, `o${e.toLane}`);
-}
-function GraphCell({ row, rowHeight = ROW_H, laneWidth = LANE_W, lanes, hasRefs = false, dotR }) {
-  const w = PAD_X * 2 + Math.max(1, lanes) * laneWidth;
-  const mid = rowHeight / 2;
-  const color = laneColor(row.color);
-  const x = (l) => laneX(l, laneWidth);
-  const parts = row.edges.map((e) => renderEdge(e, row, x, mid, rowHeight));
-  const r = dotR ?? (rowHeight >= 28 ? 4.5 : 3.5);
-  const dot = row.isMerge ? /* @__PURE__ */ jsx4("circle", { cx: x(row.lane), cy: mid, r, fill: "var(--ui-bg-editor)", stroke: color, strokeWidth: 2 }) : /* @__PURE__ */ jsx4("circle", { cx: x(row.lane), cy: mid, r, fill: color });
-  return /* @__PURE__ */ jsxs4("svg", { className: "gg-cell-graph", width: w, height: rowHeight, "aria-hidden": "true", children: [
-    hasRefs ? /* @__PURE__ */ jsx4("line", { x1: 0, y1: mid, x2: x(row.lane) - r - 2, y2: mid, stroke: color, strokeWidth: 1, opacity: 0.5 }) : null,
-    parts,
-    dot,
-    row.isHead ? /* @__PURE__ */ jsx4("circle", { cx: x(row.lane), cy: mid, r: r + 3, fill: "none", stroke: color, strokeWidth: 1.5, opacity: 0.55 }) : null
-  ] });
-}
-function useWindowing({ count, rowHeight, overscan = 10, endPad = 200, onNearEnd }) {
-  const [el, setEl] = useState2(null);
-  const [view, setView] = useState2({ top: 0, height: 600 });
-  const onNearEndRef = useRef(onNearEnd);
-  useEffect(() => {
-    onNearEndRef.current = onNearEnd;
-  });
-  useEffect(() => {
-    if (!el) return;
-    const ro = new ResizeObserver(() => {
-      setView((v) => v.top === el.scrollTop && v.height === el.clientHeight ? v : { top: el.scrollTop, height: el.clientHeight });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [el]);
-  const start = Math.max(0, Math.floor(view.top / rowHeight) - overscan);
-  const end = Math.min(count, Math.ceil((view.top + view.height) / rowHeight) + overscan);
-  useEffect(() => {
-    if (count && end >= count - endPad) onNearEndRef.current?.();
-  }, [count, end, endPad]);
-  const onScroll = useCallback((e) => {
-    const top = e.currentTarget.scrollTop;
-    setView((v) => v.top === top ? v : { ...v, top });
-  }, []);
-  const scrollToRow = useCallback((i) => {
-    el?.scrollTo({ top: Math.max(0, i * rowHeight - 120) });
-  }, [el, rowHeight]);
-  return { ref: setEl, start, end, onScroll, scrollToRow, totalHeight: count * rowHeight };
-}
 
 // desktop-src/lanes.js
 var PALETTE_SIZE = 12;
+var LANE_W = 14;
+var GRAPH_PAD_X = 6;
+var GRAPH_COL_MIN = 72;
+var graphWidth = (maxLanes) => Math.max(GRAPH_COL_MIN, GRAPH_PAD_X * 2 + Math.max(1, maxLanes) * LANE_W);
 var cache = /* @__PURE__ */ new WeakMap();
 function layoutGraph(commits, { primary } = {}) {
   if (cache.has(commits)) return cache.get(commits);
@@ -1461,6 +1400,70 @@ function compute(commits, primary) {
     });
   }
   return { rows, maxLanes };
+}
+
+// desktop-src/graph.jsx
+import { jsx as jsx4, jsxs as jsxs4 } from "react/jsx-runtime";
+var ROW_H = 28;
+var laneColor = (i) => PROFILE_SWATCHES[(i + 8) % PROFILE_SWATCHES.length];
+var laneX = (lane, laneW) => GRAPH_PAD_X + lane * laneW + laneW / 2;
+function renderEdge(e, row, x, mid, rowHeight) {
+  const stroke = laneColor(e.color);
+  if (e.type === "pass") {
+    return /* @__PURE__ */ jsx4("line", { x1: x(e.lane), y1: 0, x2: x(e.lane), y2: rowHeight, stroke, strokeWidth: 2 }, `p${e.lane}`);
+  }
+  if (e.type === "in") {
+    const x12 = x(e.fromLane);
+    const x22 = x(row.lane);
+    return e.fromLane === row.lane ? /* @__PURE__ */ jsx4("line", { x1: x12, y1: 0, x2: x22, y2: mid, stroke, strokeWidth: 2 }, `i${e.fromLane}`) : /* @__PURE__ */ jsx4("path", { d: `M ${x12} 0 C ${x12} ${mid}, ${x22} 0, ${x22} ${mid}`, stroke, strokeWidth: 2, fill: "none" }, `i${e.fromLane}`);
+  }
+  const x1 = x(row.lane);
+  const x2 = x(e.toLane);
+  return e.toLane === row.lane ? /* @__PURE__ */ jsx4("line", { x1, y1: mid, x2, y2: rowHeight, stroke, strokeWidth: 2 }, `o${e.toLane}`) : /* @__PURE__ */ jsx4("path", { d: `M ${x1} ${mid} C ${x1} ${rowHeight}, ${x2} ${mid}, ${x2} ${rowHeight}`, stroke, strokeWidth: 2, fill: "none" }, `o${e.toLane}`);
+}
+function GraphCell({ row, rowHeight = ROW_H, laneWidth = LANE_W, lanes, hasRefs = false, dotR }) {
+  const w = GRAPH_PAD_X * 2 + Math.max(1, lanes) * laneWidth;
+  const mid = rowHeight / 2;
+  const color = laneColor(row.color);
+  const x = (l) => laneX(l, laneWidth);
+  const parts = row.edges.map((e) => renderEdge(e, row, x, mid, rowHeight));
+  const r = dotR ?? (rowHeight >= 28 ? 4.5 : 3.5);
+  const dot = row.isMerge ? /* @__PURE__ */ jsx4("circle", { cx: x(row.lane), cy: mid, r, fill: "var(--ui-bg-editor)", stroke: color, strokeWidth: 2 }) : /* @__PURE__ */ jsx4("circle", { cx: x(row.lane), cy: mid, r, fill: color });
+  return /* @__PURE__ */ jsxs4("svg", { className: "gg-cell-graph", width: w, height: rowHeight, "aria-hidden": "true", children: [
+    hasRefs ? /* @__PURE__ */ jsx4("line", { x1: 0, y1: mid, x2: x(row.lane) - r - 2, y2: mid, stroke: color, strokeWidth: 1, opacity: 0.5 }) : null,
+    parts,
+    dot,
+    row.isHead ? /* @__PURE__ */ jsx4("circle", { cx: x(row.lane), cy: mid, r: r + 3, fill: "none", stroke: color, strokeWidth: 1.5, opacity: 0.55 }) : null
+  ] });
+}
+function useWindowing({ count, rowHeight, overscan = 10, endPad = 200, onNearEnd }) {
+  const [el, setEl] = useState2(null);
+  const [view, setView] = useState2({ top: 0, height: 600 });
+  const onNearEndRef = useRef(onNearEnd);
+  useEffect(() => {
+    onNearEndRef.current = onNearEnd;
+  });
+  useEffect(() => {
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      setView((v) => v.top === el.scrollTop && v.height === el.clientHeight ? v : { top: el.scrollTop, height: el.clientHeight });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [el]);
+  const start = Math.max(0, Math.floor(view.top / rowHeight) - overscan);
+  const end = Math.min(count, Math.ceil((view.top + view.height) / rowHeight) + overscan);
+  useEffect(() => {
+    if (count && end >= count - endPad) onNearEndRef.current?.();
+  }, [count, end, endPad]);
+  const onScroll = useCallback((e) => {
+    const top = e.currentTarget.scrollTop;
+    setView((v) => v.top === top ? v : { ...v, top });
+  }, []);
+  const scrollToRow = useCallback((i) => {
+    el?.scrollTo({ top: Math.max(0, i * rowHeight - 120) });
+  }, [el, rowHeight]);
+  return { ref: setEl, start, end, onScroll, scrollToRow, totalHeight: count * rowHeight };
 }
 
 // desktop-src/pane.jsx
@@ -1688,7 +1691,7 @@ function GitGuiPage() {
       graph.loadMore();
     }
   }, [scrollToSha, commits, graph, windowing]);
-  const graphW = colWidths.graph ?? graphWidth(maxLanes);
+  const graphW = Math.max(GRAPH_COL_MIN, colWidths.graph ?? graphWidth(maxLanes));
   const onKeyDown = useCallback3(
     (e) => {
       if (!commits.length) return;
@@ -1715,7 +1718,6 @@ function GitGuiPage() {
         t("commitCount", commits.length),
         graph.hasMore ? "+" : ""
       ] }) : null,
-      /* @__PURE__ */ jsx7("span", { className: "gg-header-spacer" }),
       /* @__PURE__ */ jsxs7("label", { className: "gg-remote-toggle", title: t("toggle.remotes"), children: [
         /* @__PURE__ */ jsx7(
           "input",
@@ -1728,7 +1730,8 @@ function GitGuiPage() {
         /* @__PURE__ */ jsx7(Codicon4, { name: "cloud", size: "0.8rem" }),
         /* @__PURE__ */ jsx7("span", { children: t("toggle.remotes") })
       ] }),
-      /* @__PURE__ */ jsx7(Tip4, { label: t("refresh"), children: /* @__PURE__ */ jsx7("button", { className: "gg-icon-btn", onClick: refreshAll, type: "button", children: /* @__PURE__ */ jsx7(Codicon4, { name: "refresh", size: "0.8rem" }) }) })
+      /* @__PURE__ */ jsx7(Tip4, { label: t("refresh"), children: /* @__PURE__ */ jsx7("button", { className: "gg-icon-btn", onClick: refreshAll, type: "button", children: /* @__PURE__ */ jsx7(Codicon4, { name: "refresh", size: "0.8rem" }) }) }),
+      /* @__PURE__ */ jsx7("span", { className: "gg-header-spacer" })
     ] }),
     /* @__PURE__ */ jsxs7(
       BackendGate,
@@ -1738,17 +1741,17 @@ function GitGuiPage() {
         onRetry: () => repoQuery.refetch(),
         children: [
           /* @__PURE__ */ jsxs7("div", { className: "gg-colheads", children: [
-            /* @__PURE__ */ jsx7("div", { className: "gg-colhead", style: { width: colWidths.refs }, children: t("col.refs") }),
+            /* @__PURE__ */ jsx7("div", { className: "gg-colhead", style: { width: colWidths.refs }, title: t("col.refs"), children: t("col.refs") }),
             /* @__PURE__ */ jsx7(Resizer, { label: t("col.refs"), onDelta: (d) => setColWidth("refs", clamp(colWidths.refs + d, 100, 560)) }),
-            /* @__PURE__ */ jsx7("div", { className: "gg-colhead", style: { width: graphW }, children: t("col.graph") }),
+            /* @__PURE__ */ jsx7("div", { className: "gg-colhead", style: { width: graphW }, title: t("col.graph"), children: t("col.graph") }),
             /* @__PURE__ */ jsx7(
               Resizer,
               {
                 label: t("col.graph"),
-                onDelta: (d) => setColWidth("graph", clamp(graphW + d, graphWidth(1), graphWidth(maxLanes) + 160))
+                onDelta: (d) => setColWidth("graph", clamp(graphW + d, GRAPH_COL_MIN, graphWidth(maxLanes) + 160))
               }
             ),
-            /* @__PURE__ */ jsx7("div", { className: "gg-colhead", style: { flex: 1 }, children: t("col.message") })
+            /* @__PURE__ */ jsx7("div", { className: "gg-colhead", style: { flex: 1 }, title: t("col.message"), children: t("col.message") })
           ] }),
           /* @__PURE__ */ jsxs7("div", { className: "gg-body", children: [
             /* @__PURE__ */ jsxs7(
@@ -1819,7 +1822,7 @@ function GitGuiPage() {
 }
 
 // desktop-src/styles.css
-var styles_default = "/* SPDX-FileCopyrightText: 2026 Miguel Euraque\n   SPDX-License-Identifier: MIT */\n/* Git Gui plugin styles \u2014 the plugin's own design language on top of Hermes\n * theme variables only. All classes are `gg-` prefixed and scoped under\n * `.gg-root`; no Tailwind utilities (runtime plugins aren't in core's CSS\n * build). Lane colors come from the SDK's PROFILE_SWATCHES (inline style),\n * not from this file. */\n\n.gg-root {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  min-height: 0;\n  overflow: hidden;\n  color: var(--ui-text-primary);\n  font-size: 0.8125rem;\n}\n\n.gg-header {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  padding: 0.375rem 0.75rem;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  flex: none;\n}\n.gg-header-title { font-weight: 600; font-size: 0.8125rem; }\n.gg-header-branch { color: var(--ui-text-secondary); font-size: 0.75rem; }\n.gg-header-count { color: var(--ui-text-tertiary); font-size: 0.75rem; }\n.gg-header-spacer { flex: 1; }\n\n.gg-colheads {\n  display: flex;\n  flex: none;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  color: var(--ui-text-quaternary);\n  font-size: 0.625rem;\n  font-weight: 600;\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n  user-select: none;\n}\n.gg-colhead {\n  display: flex;\n  align-items: center;\n  padding: 0.25rem 0.5rem;\n  min-width: 0;\n  overflow: hidden;\n  white-space: nowrap;\n}\n\n.gg-body { display: flex; flex: 1; min-height: 0; }\n.gg-scroll { flex: 1; overflow: auto; position: relative; outline: none; }\n.gg-rows { position: relative; }\n\n.gg-row {\n  position: absolute;\n  inset-inline-start: 0;\n  width: 100%;\n  display: flex;\n  align-items: stretch;\n  cursor: default;\n}\n.gg-row:hover { background: var(--ui-row-hover-background); }\n.gg-row-selected,\n.gg-row-selected:hover { background: var(--ui-row-active-background); }\n.gg-row-hasrefs { background: color-mix(in srgb, var(--ui-accent) 3%, transparent); }\n.gg-row-hasrefs:hover { background: color-mix(in srgb, var(--ui-accent) 6%, transparent); }\n\n.gg-cell { display: flex; align-items: center; min-width: 0; overflow: hidden; }\n.gg-cell-refs { gap: 0.25rem; padding-inline: 0.375rem; position: relative; }\n.gg-cell-graph { flex: none; }\n.gg-cell-msg { padding-inline: 0.5rem; gap: 0.5rem; }\n\n.gg-resizer {\n  flex: none;\n  width: 5px;\n  margin-inline-start: -3px;\n  cursor: col-resize;\n  z-index: 2;\n}\n.gg-resizer:hover,\n.gg-resizer-active { background: var(--ui-sash-hover-background); }\n\n.gg-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  max-width: 100%;\n  padding: 0 0.375rem;\n  border-inline-start: 3px solid var(--gg-chip-color, transparent);\n  border-radius: 3px;\n  background: color-mix(in srgb, var(--gg-chip-color, transparent) 14%, transparent);\n  color: var(--ui-text-primary);\n  font-size: 0.6875rem;\n  line-height: 1.25rem;\n  white-space: nowrap;\n  flex: none;\n}\n.gg-chip-name { overflow: hidden; text-overflow: ellipsis; }\n.gg-chip-current { font-weight: 700; }\n.gg-chip-remote { opacity: 0.85; }\n.gg-chip-more {\n  color: var(--ui-text-tertiary);\n  background: var(--ui-bg-tertiary);\n  border-inline-start-color: transparent;\n}\n/* guide line from the last chip to the graph lane */\n.gg-chip-line {\n  position: absolute;\n  inset-inline-end: 0;\n  top: 50%;\n  width: 0.5rem;\n  height: 1px;\n  background: var(--gg-chip-color, transparent);\n  opacity: 0.5;\n}\n\n.gg-msg-subject {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  flex: 1;\n  min-width: 0;\n}\n.gg-msg-meta {\n  flex: none;\n  color: var(--ui-text-tertiary);\n  font-size: 0.75rem;\n  white-space: nowrap;\n}\n\n.gg-loading-more {\n  padding: 0.5rem;\n  text-align: center;\n  color: var(--ui-text-quaternary);\n  font-size: 0.75rem;\n}\n\n/* --- drawer ------------------------------------------------------------- */\n\n.gg-drawer {\n  flex: none;\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  border-inline-start: 1px solid var(--ui-stroke-tertiary);\n  background: var(--ui-bg-chrome);\n}\n.gg-drawer-slot { display: flex; height: 100%; flex: none; }\n.gg-remote-toggle {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  font-size: 0.6875rem;\n  color: var(--ui-text-tertiary);\n  cursor: pointer;\n  user-select: none;\n}\n.gg-drawer-collapsed {\n  flex: none;\n  display: flex;\n  align-items: flex-start;\n  justify-content: center;\n  padding-top: 0.5rem;\n  border-inline-start: 1px solid var(--ui-stroke-tertiary);\n}\n.gg-drawer-head {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  padding: 0.375rem 0.5rem;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  flex: none;\n}\n.gg-drawer-title { font-weight: 600; font-size: 0.75rem; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.gg-drawer-body { flex: 1; overflow: auto; padding: 0.625rem 0.75rem; min-height: 0; }\n\n.gg-subject { font-size: 0.875rem; font-weight: 600; overflow-wrap: anywhere; }\n.gg-bodytext {\n  margin-top: 0.5rem;\n  white-space: pre-wrap;\n  color: var(--ui-text-secondary);\n  font-size: 0.75rem;\n  overflow-wrap: anywhere;\n}\n.gg-meta { margin-top: 0.625rem; display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.75rem; }\n.gg-meta-row { display: flex; gap: 0.375rem; }\n.gg-meta-label { color: var(--ui-text-tertiary); flex: none; width: 4.5rem; }\n.gg-meta-value { min-width: 0; overflow-wrap: anywhere; }\n.gg-parents { display: flex; gap: 0.375rem; flex-wrap: wrap; }\n.gg-parent-link {\n  color: var(--ui-accent);\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.75rem;\n  cursor: pointer;\n  background: none;\n  border: none;\n  padding: 0;\n}\n.gg-parent-link:hover { text-decoration: underline; }\n.gg-sha { font-family: var(--dt-font-mono, monospace); }\n\n/* Merge / octopus parent switcher \u2014 compact pills that wrap for 3+ parents. */\n.gg-parent-compare {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  flex-wrap: wrap;\n  min-width: 0;\n  margin-top: 0.625rem;\n  font-size: 0.6875rem;\n}\n.gg-parent-compare-label { color: var(--ui-text-tertiary); flex: none; }\n.gg-parent-pills { display: flex; flex-wrap: wrap; gap: 0.25rem; min-width: 0; }\n.gg-parent-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  min-width: 0;\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.6875rem;\n  line-height: 1.4;\n  padding: 0.0625rem 0.375rem;\n  border: 1px solid var(--ui-stroke-secondary);\n  border-radius: 999px;\n  background: transparent;\n  color: var(--ui-text-tertiary);\n  cursor: pointer;\n  white-space: nowrap;\n}\n.gg-parent-pill:hover {\n  color: var(--ui-text-primary);\n  border-color: color-mix(in srgb, var(--ui-accent) 45%, var(--ui-stroke-secondary));\n}\n.gg-parent-pill bdi { overflow: hidden; text-overflow: ellipsis; }\n.gg-parent-pill.gg-view-btn-on {\n  background: var(--ui-bg-tertiary);\n  border-color: var(--ui-accent);\n  color: var(--ui-text-primary);\n}\n\n.gg-files-head {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  margin-top: 0.875rem;\n  margin-bottom: 0.375rem;\n}\n.gg-files-count { font-size: 0.75rem; color: var(--ui-text-secondary); flex: 1; }\n.gg-view-toggle { display: flex; gap: 0.125rem; }\n.gg-view-btn {\n  border: 1px solid var(--ui-stroke-secondary);\n  background: transparent;\n  color: var(--ui-text-tertiary);\n  font-size: 0.6875rem;\n  padding: 0.125rem 0.5rem;\n  cursor: pointer;\n}\n.gg-view-btn:first-child { border-radius: 3px 0 0 3px; border-inline-end: none; }\n.gg-view-btn:last-child { border-radius: 0 3px 3px 0; }\nhtml[dir='rtl'] .gg-view-btn:first-child { border-radius: 0 3px 3px 0; border-inline-end: 1px solid var(--ui-stroke-secondary); }\nhtml[dir='rtl'] .gg-view-btn:last-child { border-radius: 3px 0 0 3px; border-inline-end: none; }\n.gg-view-btn-on { background: var(--ui-bg-tertiary); color: var(--ui-text-primary); }\n\n.gg-file {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  padding: 0.125rem 0.25rem;\n  border-radius: 3px;\n  cursor: pointer;\n  /* it is a <button>: strip the UA chrome so it looks like a plain row */\n  width: 100%;\n  border: none;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  text-align: start;\n  font-size: 0.75rem;\n  min-width: 0;\n}\n.gg-file:hover { background: var(--ui-row-hover-background); }\n.gg-file-status {\n  flex: none;\n  width: 1rem;\n  text-align: center;\n  font-weight: 700;\n  font-size: 0.6875rem;\n}\n.gg-file-status-A { color: var(--ui-green); }\n.gg-file-status-M { color: var(--ui-yellow); }\n.gg-file-status-D { color: var(--ui-red); }\n.gg-file-status-R,\n.gg-file-status-C { color: var(--ui-blue); }\n.gg-file-status-T { color: var(--ui-text-tertiary); }\n.gg-file-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.gg-file-dir { color: var(--ui-text-tertiary); }\n.gg-file-stats { flex: none; font-size: 0.6875rem; color: var(--ui-text-tertiary); font-variant-numeric: tabular-nums; }\n.gg-file-add { color: var(--ui-green); }\n.gg-file-del { color: var(--ui-red); }\n.gg-tree-indent { flex: none; }\n\n/* --- diff --------------------------------------------------------------- */\n\n.gg-diff {\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.6875rem;\n  line-height: 1.35;\n  overflow-x: auto;\n  white-space: pre;\n  margin-top: 0.5rem;\n}\n\n/* Header above the diff: back link + file path, then (merges only) the\n   parent switcher. */\n.gg-diff-head {\n  display: flex;\n  flex-direction: column;\n  gap: 0.375rem;\n  min-width: 0;\n  margin-bottom: 0.25rem;\n}\n.gg-diff-head-row {\n  display: flex;\n  align-items: baseline;\n  gap: 0.5rem;\n  min-width: 0;\n}\n.gg-diff-file {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.75rem;\n  color: var(--ui-text-secondary);\n}\n.gg-diff-head .gg-parent-compare { margin-top: 0; }\n.gg-diff-line { min-width: max-content; padding-inline: 0.25rem; }\n.gg-diff-add { background: var(--ui-diff-add-background); color: var(--ui-diff-add-foreground); }\n.gg-diff-del { background: var(--ui-diff-remove-background); color: var(--ui-diff-remove-foreground); }\n.gg-diff-hunk { color: var(--ui-text-tertiary); }\n.gg-diff-meta { color: var(--ui-text-quaternary); }\n.gg-diff-notice {\n  padding: 0.375rem 0.5rem;\n  color: var(--ui-text-tertiary);\n  font-size: 0.75rem;\n  background: var(--ui-bg-tertiary);\n  border-radius: 3px;\n  margin-top: 0.5rem;\n}\n\n/* --- gate / misc --------------------------------------------------------- */\n\n.gg-gate { display: grid; place-items: center; min-height: 8rem; text-align: center; height: 100%; }\n.gg-gate-inner > * + * { margin-top: 0.75rem; }\n.gg-pane {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  overflow: hidden;\n  font-size: 0.8125rem;\n}\n.gg-pane-head {\n  display: flex;\n  align-items: center;\n  gap: 0.25rem;\n  padding: 0.25rem 0.5rem;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  flex: none;\n}\n.gg-pane-body { flex: 1; overflow: auto; min-height: 0; }\n.gg-pane-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; }\n.gg-pane-title .gg-repo-sub { display: inline; margin: 0; }\n.gg-prow {\n  display: flex;\n  align-items: center;\n  height: 24px;\n  cursor: default;\n  /* it is a <button>: strip the UA chrome so it looks like a plain row */\n  padding: 0;\n  border: none;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  text-align: start;\n}\n.gg-prow:hover { background: var(--ui-row-hover-background); }\n.gg-prow-graph { flex: none; overflow: hidden; }\n.gg-prow-subject {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-size: 0.75rem;\n  padding-inline: 0.25rem;\n}\n.gg-prow .gg-chip { font-size: 0.625rem; line-height: 1rem; padding: 0 0.25rem; }\n.gg-repo { padding: 0.625rem 0.75rem; }\n.gg-repo-name { font-weight: 600; }\n.gg-repo-sub { margin-top: 0.125rem; font-size: 0.75rem; color: var(--ui-text-secondary); }\n.gg-icon-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 1.375rem;\n  height: 1.375rem;\n  border: none;\n  border-radius: 4px;\n  background: transparent;\n  color: var(--ui-text-secondary);\n  cursor: pointer;\n}\n.gg-icon-btn:hover { background: var(--ui-control-hover-background); color: var(--ui-text-primary); }\n";
+var styles_default = "/* SPDX-FileCopyrightText: 2026 Miguel Euraque\n   SPDX-License-Identifier: MIT */\n/* Git Gui plugin styles \u2014 the plugin's own design language on top of Hermes\n * theme variables only. All classes are `gg-` prefixed and scoped under\n * `.gg-root`; no Tailwind utilities (runtime plugins aren't in core's CSS\n * build). Lane colors come from the SDK's PROFILE_SWATCHES (inline style),\n * not from this file. */\n\n.gg-root {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  min-height: 0;\n  overflow: hidden;\n  color: var(--ui-text-primary);\n  font-size: 0.8125rem;\n}\n\n.gg-header {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  padding: 0.375rem 0.75rem;\n  /* Reserve the titlebar's window-control area so long names can't slide the\n   * controls back under Hermes Desktop's minimize/maximize/close buttons. */\n  padding-inline-end: max(0.75rem, var(--titlebar-tools-right, 0.75rem));\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  flex: none;\n}\n/* Labels absorb the shrink; the leading icon keeps its size. */\n.gg-header > .codicon { flex: none; }\n.gg-header-title {\n  font-weight: 600;\n  font-size: 0.8125rem;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.gg-header-branch {\n  color: var(--ui-text-secondary);\n  font-size: 0.75rem;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.gg-header-count { color: var(--ui-text-tertiary); font-size: 0.75rem; flex: none; white-space: nowrap; }\n.gg-header-spacer { flex: 1; }\n\n.gg-colheads {\n  display: flex;\n  flex: none;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  color: var(--ui-text-quaternary);\n  font-size: 0.625rem;\n  font-weight: 600;\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n  user-select: none;\n}\n.gg-colhead {\n  display: flex;\n  align-items: center;\n  padding: 0.25rem 0.5rem;\n  min-width: 0;\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n}\n\n.gg-body { display: flex; flex: 1; min-height: 0; }\n.gg-scroll { flex: 1; overflow: auto; position: relative; outline: none; }\n.gg-rows { position: relative; }\n\n.gg-row {\n  position: absolute;\n  inset-inline-start: 0;\n  width: 100%;\n  display: flex;\n  align-items: stretch;\n  cursor: default;\n}\n.gg-row:hover { background: var(--ui-row-hover-background); }\n.gg-row-selected,\n.gg-row-selected:hover { background: var(--ui-row-active-background); }\n.gg-row-hasrefs { background: color-mix(in srgb, var(--ui-accent) 3%, transparent); }\n.gg-row-hasrefs:hover { background: color-mix(in srgb, var(--ui-accent) 6%, transparent); }\n\n.gg-cell { display: flex; align-items: center; min-width: 0; overflow: hidden; }\n.gg-cell-refs { gap: 0.25rem; padding-inline: 0.375rem; position: relative; }\n.gg-cell-graph { flex: none; }\n.gg-cell-msg { padding-inline: 0.5rem; gap: 0.5rem; }\n\n.gg-resizer {\n  flex: none;\n  width: 5px;\n  margin-inline-start: -3px;\n  cursor: col-resize;\n  z-index: 2;\n}\n.gg-resizer:hover,\n.gg-resizer-active { background: var(--ui-sash-hover-background); }\n\n.gg-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  max-width: 100%;\n  padding: 0 0.375rem;\n  border-inline-start: 3px solid var(--gg-chip-color, transparent);\n  border-radius: 3px;\n  background: color-mix(in srgb, var(--gg-chip-color, transparent) 14%, transparent);\n  color: var(--ui-text-primary);\n  font-size: 0.6875rem;\n  line-height: 1.25rem;\n  white-space: nowrap;\n  flex: none;\n}\n.gg-chip-name { overflow: hidden; text-overflow: ellipsis; }\n.gg-chip-current { font-weight: 700; }\n.gg-chip-remote { opacity: 0.85; }\n.gg-chip-more {\n  color: var(--ui-text-tertiary);\n  background: var(--ui-bg-tertiary);\n  border-inline-start-color: transparent;\n}\n/* guide line from the last chip to the graph lane */\n.gg-chip-line {\n  position: absolute;\n  inset-inline-end: 0;\n  top: 50%;\n  width: 0.5rem;\n  height: 1px;\n  background: var(--gg-chip-color, transparent);\n  opacity: 0.5;\n}\n\n.gg-msg-subject {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  flex: 1;\n  min-width: 0;\n}\n.gg-msg-meta {\n  flex: none;\n  color: var(--ui-text-tertiary);\n  font-size: 0.75rem;\n  white-space: nowrap;\n}\n\n.gg-loading-more {\n  padding: 0.5rem;\n  text-align: center;\n  color: var(--ui-text-quaternary);\n  font-size: 0.75rem;\n}\n\n/* --- drawer ------------------------------------------------------------- */\n\n.gg-drawer {\n  flex: none;\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  border-inline-start: 1px solid var(--ui-stroke-tertiary);\n  background: var(--ui-bg-chrome);\n}\n.gg-drawer-slot { display: flex; height: 100%; flex: none; }\n.gg-remote-toggle {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  font-size: 0.6875rem;\n  color: var(--ui-text-tertiary);\n  cursor: pointer;\n  user-select: none;\n  flex: none;\n  white-space: nowrap;\n  margin-inline-start: 0.25rem;\n}\n.gg-drawer-collapsed {\n  flex: none;\n  display: flex;\n  align-items: flex-start;\n  justify-content: center;\n  padding-top: 0.5rem;\n  border-inline-start: 1px solid var(--ui-stroke-tertiary);\n}\n.gg-drawer-head {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  padding: 0.375rem 0.5rem;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  flex: none;\n}\n.gg-drawer-title { font-weight: 600; font-size: 0.75rem; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.gg-drawer-body { flex: 1; overflow: auto; padding: 0.625rem 0.75rem; min-height: 0; }\n\n.gg-subject { font-size: 0.875rem; font-weight: 600; overflow-wrap: anywhere; }\n.gg-bodytext {\n  margin-top: 0.5rem;\n  white-space: pre-wrap;\n  color: var(--ui-text-secondary);\n  font-size: 0.75rem;\n  overflow-wrap: anywhere;\n}\n.gg-meta { margin-top: 0.625rem; display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.75rem; }\n.gg-meta-row { display: flex; gap: 0.375rem; }\n.gg-meta-label { color: var(--ui-text-tertiary); flex: none; width: 4.5rem; }\n.gg-meta-value { min-width: 0; overflow-wrap: anywhere; }\n.gg-parents { display: flex; gap: 0.375rem; flex-wrap: wrap; }\n.gg-parent-link {\n  color: var(--ui-accent);\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.75rem;\n  cursor: pointer;\n  background: none;\n  border: none;\n  padding: 0;\n}\n.gg-parent-link:hover { text-decoration: underline; }\n.gg-sha { font-family: var(--dt-font-mono, monospace); }\n\n/* Merge / octopus parent switcher \u2014 compact pills that wrap for 3+ parents. */\n.gg-parent-compare {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  flex-wrap: wrap;\n  min-width: 0;\n  margin-top: 0.625rem;\n  font-size: 0.6875rem;\n}\n.gg-parent-compare-label { color: var(--ui-text-tertiary); flex: none; }\n.gg-parent-pills { display: flex; flex-wrap: wrap; gap: 0.25rem; min-width: 0; }\n.gg-parent-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  min-width: 0;\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.6875rem;\n  line-height: 1.4;\n  padding: 0.0625rem 0.375rem;\n  border: 1px solid var(--ui-stroke-secondary);\n  border-radius: 999px;\n  background: transparent;\n  color: var(--ui-text-tertiary);\n  cursor: pointer;\n  white-space: nowrap;\n}\n.gg-parent-pill:hover {\n  color: var(--ui-text-primary);\n  border-color: color-mix(in srgb, var(--ui-accent) 45%, var(--ui-stroke-secondary));\n}\n.gg-parent-pill bdi { overflow: hidden; text-overflow: ellipsis; }\n.gg-parent-pill.gg-view-btn-on {\n  background: var(--ui-bg-tertiary);\n  border-color: var(--ui-accent);\n  color: var(--ui-text-primary);\n}\n\n.gg-files-head {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  margin-top: 0.875rem;\n  margin-bottom: 0.375rem;\n}\n.gg-files-count { font-size: 0.75rem; color: var(--ui-text-secondary); flex: 1; }\n.gg-view-toggle { display: flex; gap: 0.125rem; }\n.gg-view-btn {\n  border: 1px solid var(--ui-stroke-secondary);\n  background: transparent;\n  color: var(--ui-text-tertiary);\n  font-size: 0.6875rem;\n  padding: 0.125rem 0.5rem;\n  cursor: pointer;\n}\n.gg-view-btn:first-child { border-radius: 3px 0 0 3px; border-inline-end: none; }\n.gg-view-btn:last-child { border-radius: 0 3px 3px 0; }\nhtml[dir='rtl'] .gg-view-btn:first-child { border-radius: 0 3px 3px 0; border-inline-end: 1px solid var(--ui-stroke-secondary); }\nhtml[dir='rtl'] .gg-view-btn:last-child { border-radius: 3px 0 0 3px; border-inline-end: none; }\n.gg-view-btn-on { background: var(--ui-bg-tertiary); color: var(--ui-text-primary); }\n\n.gg-file {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  padding: 0.125rem 0.25rem;\n  border-radius: 3px;\n  cursor: pointer;\n  /* it is a <button>: strip the UA chrome so it looks like a plain row */\n  width: 100%;\n  border: none;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  text-align: start;\n  font-size: 0.75rem;\n  min-width: 0;\n}\n.gg-file:hover { background: var(--ui-row-hover-background); }\n.gg-file-status {\n  flex: none;\n  width: 1rem;\n  text-align: center;\n  font-weight: 700;\n  font-size: 0.6875rem;\n}\n.gg-file-status-A { color: var(--ui-green); }\n.gg-file-status-M { color: var(--ui-yellow); }\n.gg-file-status-D { color: var(--ui-red); }\n.gg-file-status-R,\n.gg-file-status-C { color: var(--ui-blue); }\n.gg-file-status-T { color: var(--ui-text-tertiary); }\n.gg-file-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.gg-file-dir { color: var(--ui-text-tertiary); }\n.gg-file-stats { flex: none; font-size: 0.6875rem; color: var(--ui-text-tertiary); font-variant-numeric: tabular-nums; }\n.gg-file-add { color: var(--ui-green); }\n.gg-file-del { color: var(--ui-red); }\n.gg-tree-indent { flex: none; }\n\n/* --- diff --------------------------------------------------------------- */\n\n.gg-diff {\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.6875rem;\n  line-height: 1.35;\n  overflow-x: auto;\n  white-space: pre;\n  margin-top: 0.5rem;\n}\n\n/* Header above the diff: back link + file path, then (merges only) the\n   parent switcher. */\n.gg-diff-head {\n  display: flex;\n  flex-direction: column;\n  gap: 0.375rem;\n  min-width: 0;\n  margin-bottom: 0.25rem;\n}\n.gg-diff-head-row {\n  display: flex;\n  align-items: baseline;\n  gap: 0.5rem;\n  min-width: 0;\n}\n.gg-diff-file {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-family: var(--dt-font-mono, monospace);\n  font-size: 0.75rem;\n  color: var(--ui-text-secondary);\n}\n.gg-diff-head .gg-parent-compare { margin-top: 0; }\n.gg-diff-line { min-width: max-content; padding-inline: 0.25rem; }\n.gg-diff-add { background: var(--ui-diff-add-background); color: var(--ui-diff-add-foreground); }\n.gg-diff-del { background: var(--ui-diff-remove-background); color: var(--ui-diff-remove-foreground); }\n.gg-diff-hunk { color: var(--ui-text-tertiary); }\n.gg-diff-meta { color: var(--ui-text-quaternary); }\n.gg-diff-notice {\n  padding: 0.375rem 0.5rem;\n  color: var(--ui-text-tertiary);\n  font-size: 0.75rem;\n  background: var(--ui-bg-tertiary);\n  border-radius: 3px;\n  margin-top: 0.5rem;\n}\n\n/* --- gate / misc --------------------------------------------------------- */\n\n.gg-gate { display: grid; place-items: center; min-height: 8rem; text-align: center; height: 100%; }\n.gg-gate-inner > * + * { margin-top: 0.75rem; }\n.gg-pane {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  overflow: hidden;\n  font-size: 0.8125rem;\n}\n.gg-pane-head {\n  display: flex;\n  align-items: center;\n  gap: 0.25rem;\n  padding: 0.25rem 0.5rem;\n  border-bottom: 1px solid var(--ui-stroke-tertiary);\n  flex: none;\n}\n.gg-pane-body { flex: 1; overflow: auto; min-height: 0; }\n.gg-pane-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; }\n.gg-pane-title .gg-repo-sub { display: inline; margin: 0; }\n.gg-prow {\n  display: flex;\n  align-items: center;\n  height: 24px;\n  cursor: default;\n  /* it is a <button>: strip the UA chrome so it looks like a plain row */\n  padding: 0;\n  border: none;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  text-align: start;\n}\n.gg-prow:hover { background: var(--ui-row-hover-background); }\n.gg-prow-graph { flex: none; overflow: hidden; }\n.gg-prow-subject {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-size: 0.75rem;\n  padding-inline: 0.25rem;\n}\n.gg-prow .gg-chip { font-size: 0.625rem; line-height: 1rem; padding: 0 0.25rem; }\n.gg-repo { padding: 0.625rem 0.75rem; }\n.gg-repo-name { font-weight: 600; }\n.gg-repo-sub { margin-top: 0.125rem; font-size: 0.75rem; color: var(--ui-text-secondary); }\n.gg-icon-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  flex: none;\n  width: 1.375rem;\n  height: 1.375rem;\n  border: none;\n  border-radius: 4px;\n  background: transparent;\n  color: var(--ui-text-secondary);\n  cursor: pointer;\n}\n.gg-icon-btn:hover { background: var(--ui-control-hover-background); color: var(--ui-text-primary); }\n";
 
 // desktop-src/index.jsx
 import { jsx as jsx8 } from "react/jsx-runtime";

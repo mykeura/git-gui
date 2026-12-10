@@ -14,16 +14,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PROFILE_SWATCHES } from '@hermes/plugin-sdk'
 
-export const LANE_W = 14
+import { GRAPH_PAD_X, GRAPH_COL_MIN, LANE_W, graphWidth } from './lanes'
+
 export const ROW_H = 28
-const PAD_X = 6
+
+// Geometry lives in lanes.js (pure module) — re-exported for existing callers.
+export { GRAPH_COL_MIN, LANE_W, graphWidth }
 
 /** color index → CSS color. Index 0 lands on the 240° blue swatch. */
 export const laneColor = i => PROFILE_SWATCHES[(i + 8) % PROFILE_SWATCHES.length]
 
-export const graphWidth = maxLanes => PAD_X * 2 + Math.max(1, maxLanes) * LANE_W
-
-const laneX = (lane, laneW) => PAD_X + lane * laneW + laneW / 2
+const laneX = (lane, laneW) => GRAPH_PAD_X + lane * laneW + laneW / 2
 
 /** One edge of a row's SVG slice: a straight pass-through line, or a cubic
  *  curve when the lane changes between rows. `x(lane)` is the caller's
@@ -51,7 +52,7 @@ function renderEdge(e, row, x, mid, rowHeight) {
 }
 
 export function GraphCell({ row, rowHeight = ROW_H, laneWidth = LANE_W, lanes, hasRefs = false, dotR }) {
-  const w = PAD_X * 2 + Math.max(1, lanes) * laneWidth
+  const w = GRAPH_PAD_X * 2 + Math.max(1, lanes) * laneWidth
   const mid = rowHeight / 2
   const color = laneColor(row.color)
   const x = l => laneX(l, laneWidth)

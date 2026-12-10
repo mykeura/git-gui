@@ -20,7 +20,7 @@ import {
 import { RefChips } from './chips'
 import { DetailDrawer } from './detail-drawer'
 import { BackendGate } from './gate'
-import { GraphCell, graphWidth, laneColor, ROW_H, useWindowing } from './graph'
+import { GRAPH_COL_MIN, GraphCell, graphWidth, laneColor, ROW_H, useWindowing } from './graph'
 import { layoutGraph } from './lanes'
 import { refreshAll } from './pane'
 import { useGitGui } from './repo'
@@ -105,7 +105,9 @@ export function GitGuiPage() {
     }
   }, [scrollToSha, commits, graph, windowing])
 
-  const graphW = colWidths.graph ?? graphWidth(maxLanes)
+  // Graph column never drops below GRAPH_COL_MIN: a persisted narrow width (or
+  // a one-lane graph) would otherwise clip the column head label.
+  const graphW = Math.max(GRAPH_COL_MIN, colWidths.graph ?? graphWidth(maxLanes))
 
   const onKeyDown = useCallback(
     e => {
@@ -143,7 +145,6 @@ export function GitGuiPage() {
             {t('commitCount', commits.length)}{graph.hasMore ? '+' : ''}
           </span>
         ) : null}
-        <span className="gg-header-spacer" />
         <label className="gg-remote-toggle" title={t('toggle.remotes')}>
           <input
             checked={showRemotes}
@@ -158,6 +159,7 @@ export function GitGuiPage() {
             <Codicon name="refresh" size="0.8rem" />
           </button>
         </Tip>
+        <span className="gg-header-spacer" />
       </header>
 
       <BackendGate
@@ -166,14 +168,14 @@ export function GitGuiPage() {
         onRetry={() => repoQuery.refetch()}
       >
         <div className="gg-colheads">
-          <div className="gg-colhead" style={{ width: colWidths.refs }}>{t('col.refs')}</div>
+          <div className="gg-colhead" style={{ width: colWidths.refs }} title={t('col.refs')}>{t('col.refs')}</div>
           <Resizer label={t('col.refs')} onDelta={d => setColWidth('refs', clamp(colWidths.refs + d, 100, 560))} />
-          <div className="gg-colhead" style={{ width: graphW }}>{t('col.graph')}</div>
+          <div className="gg-colhead" style={{ width: graphW }} title={t('col.graph')}>{t('col.graph')}</div>
           <Resizer
             label={t('col.graph')}
-            onDelta={d => setColWidth('graph', clamp(graphW + d, graphWidth(1), graphWidth(maxLanes) + 160))}
+            onDelta={d => setColWidth('graph', clamp(graphW + d, GRAPH_COL_MIN, graphWidth(maxLanes) + 160))}
           />
-          <div className="gg-colhead" style={{ flex: 1 }}>{t('col.message')}</div>
+          <div className="gg-colhead" style={{ flex: 1 }} title={t('col.message')}>{t('col.message')}</div>
         </div>
         <div className="gg-body">
           <div
