@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.3
+
+- Fixed: texts in the side pane, the `/git-gui` page, the commit drawer, and the empty states now appear properly translated in all nine languages instead of showing raw key codes.
+- Compare merge commits against any parent: on a merge commit you can now see which parent the changes are being compared against and switch between parents right from the commit summary or the diff view. The filename stays visible above the diff, a clear notice tells you when a file has no changes against the selected parent, and switching parents keeps your place instead of sending you back to the top.
+- Keyboard navigation and smoother interaction: you can now move through and open commits and files with the keyboard, and adjust the column dividers with the arrow keys.
+
+A warm thank-you to borrowjack and AnoncracyHQ for their valuable feedback, which helped identify and shape these fixes and improvements.
+
 ## 0.1.2
 
 - git subprocesses now receive a minimal allowlisted environment (no inherited API keys); diffs disable external diff/textconv helpers.
