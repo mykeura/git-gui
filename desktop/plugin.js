@@ -61,210 +61,318 @@ var getDiff = (cwd, sha, path) => call(`/diff?cwd=${enc(cwd)}&sha=${enc(sha)}&pa
 // desktop-src/i18n.js
 var LOCALES = {
   en: {
-    "chip.current": (n) => `${n} (HEAD)`,
-    "toggle.remotes": "Remote branches",
-    "col.refs": "BRANCH / TAG",
-    "col.graph": "GRAPH",
-    "col.message": "COMMIT MESSAGE",
-    "drawer.title": "Commit",
-    "drawer.close": "Close",
-    "drawer.copySha": "Copy commit hash",
-    "drawer.copied": "Copied",
-    "drawer.author": "Author",
-    "drawer.committer": "Committer",
-    "drawer.parents": "Parents",
-    "drawer.noSelection": "Select a commit to see its details",
-    "drawer.filesChanged": (n) => `${n} file${n === 1 ? "" : "s"} changed`,
-    "drawer.pathView": "Path",
-    "drawer.treeView": "Tree",
-    "drawer.back": "Back",
-    "drawer.binary": "Binary file \u2014 no diff to show",
-    "drawer.truncated": "Diff truncated at 256 KB",
-    "refs.more": (n) => `+${n}`,
+    chip: {
+      current: (n) => `${n} (HEAD)`
+    },
+    toggle: {
+      remotes: "Remote branches"
+    },
+    col: {
+      refs: "BRANCH / TAG",
+      graph: "GRAPH",
+      message: "COMMIT MESSAGE"
+    },
+    drawer: {
+      title: "Commit",
+      close: "Close",
+      copySha: "Copy commit hash",
+      copied: "Copied",
+      author: "Author",
+      committer: "Committer",
+      parents: "Parents",
+      noSelection: "Select a commit to see its details",
+      filesChanged: (n) => `${n} file${n === 1 ? "" : "s"} changed`,
+      pathView: "Path",
+      treeView: "Tree",
+      back: "Back",
+      binary: "Binary file \u2014 no diff to show",
+      truncated: "Diff truncated at 256 KB"
+    },
+    refs: {
+      more: (n) => `+${n}`
+    },
     nav: "Git Gui",
     pageTitle: "Git Gui",
     paneTitle: "Git Gui",
-    "command.open": "Git Gui: Open",
-    "command.refresh": "Git Gui: Refresh",
+    command: {
+      open: "Git Gui: Open",
+      refresh: "Git Gui: Refresh"
+    },
     refresh: "Refresh",
     openFullView: "Open full view",
     commitCount: (n) => `${n} commit${n === 1 ? "" : "s"}`,
     detached: "detached HEAD",
     emptyRepo: "no commits yet",
-    "state.loading": "Loading\u2026",
-    "state.noCwd.title": "No working directory",
-    "state.noCwd.desc": "Git Gui follows the active session. Start or focus a session with a working directory to see its commit graph.",
-    "state.notRepo.title": "Not a git repository",
-    "state.notRepo.desc": "The session working directory is not inside a git repository.",
-    "state.gitMissing.title": "git is not installed",
-    "state.gitMissing.desc": "Git Gui needs the git executable on the backend PATH.",
-    "state.backendOff.title": "Backend is disabled",
-    "state.backendOff.desc": "The Git Gui backend (Python plugin) is off. Enable it to load the commit graph.",
-    "state.backendOff.action": "Enable backend",
-    "state.error.title": "Could not load repository",
-    "state.retry": "Retry"
+    state: {
+      loading: "Loading\u2026",
+      noCwd: {
+        title: "No working directory",
+        desc: "Git Gui follows the active session. Start or focus a session with a working directory to see its commit graph."
+      },
+      notRepo: {
+        title: "Not a git repository",
+        desc: "The session working directory is not inside a git repository."
+      },
+      gitMissing: {
+        title: "git is not installed",
+        desc: "Git Gui needs the git executable on the backend PATH."
+      },
+      backendOff: {
+        title: "Backend is disabled",
+        desc: "The Git Gui backend (Python plugin) is off. Enable it to load the commit graph.",
+        action: "Enable backend"
+      },
+      error: {
+        title: "Could not load repository"
+      },
+      retry: "Retry"
+    }
   },
   es: {
-    "chip.current": (n) => `${n} (HEAD)`,
-    "toggle.remotes": "Ramas remotas",
-    "col.refs": "RAMA / ETIQUETA",
-    "col.graph": "GRAFO",
-    "col.message": "MENSAJE DEL COMMIT",
-    "drawer.title": "Commit",
-    "drawer.close": "Cerrar",
-    "drawer.copySha": "Copiar hash del commit",
-    "drawer.copied": "Copiado",
-    "drawer.author": "Autor",
-    "drawer.committer": "Committer",
-    "drawer.parents": "Padres",
-    "drawer.noSelection": "Selecciona un commit para ver sus detalles",
-    "drawer.filesChanged": (n) => `${n} archivo${n === 1 ? "" : "s"} modificado${n === 1 ? "" : "s"}`,
-    "drawer.pathView": "Ruta",
-    "drawer.treeView": "\xC1rbol",
-    "drawer.back": "Volver",
-    "drawer.binary": "Archivo binario \u2014 sin diff que mostrar",
-    "drawer.truncated": "Diff truncado a 256 KB",
-    "refs.more": (n) => `+${n}`,
+    chip: {
+      current: (n) => `${n} (HEAD)`
+    },
+    toggle: {
+      remotes: "Ramas remotas"
+    },
+    col: {
+      refs: "RAMA / ETIQUETA",
+      graph: "GRAFO",
+      message: "MENSAJE DEL COMMIT"
+    },
+    drawer: {
+      title: "Commit",
+      close: "Cerrar",
+      copySha: "Copiar hash del commit",
+      copied: "Copiado",
+      author: "Autor",
+      committer: "Committer",
+      parents: "Padres",
+      noSelection: "Selecciona un commit para ver sus detalles",
+      filesChanged: (n) => `${n} archivo${n === 1 ? "" : "s"} modificado${n === 1 ? "" : "s"}`,
+      pathView: "Ruta",
+      treeView: "\xC1rbol",
+      back: "Volver",
+      binary: "Archivo binario \u2014 sin diff que mostrar",
+      truncated: "Diff truncado a 256 KB"
+    },
+    refs: {
+      more: (n) => `+${n}`
+    },
     nav: "Git Gui",
     pageTitle: "Git Gui",
     paneTitle: "Git Gui",
-    "command.open": "Git Gui: Abrir",
-    "command.refresh": "Git Gui: Actualizar",
+    command: {
+      open: "Git Gui: Abrir",
+      refresh: "Git Gui: Actualizar"
+    },
     refresh: "Actualizar",
     openFullView: "Abrir vista completa",
     commitCount: (n) => `${n} commit${n === 1 ? "" : "s"}`,
     detached: "HEAD separado",
     emptyRepo: "sin commits todav\xEDa",
-    "state.loading": "Cargando\u2026",
-    "state.noCwd.title": "Sin directorio de trabajo",
-    "state.noCwd.desc": "Git Gui sigue a la sesi\xF3n activa. Inicia o enfoca una sesi\xF3n con directorio de trabajo para ver su grafo de commits.",
-    "state.notRepo.title": "No es un repositorio git",
-    "state.notRepo.desc": "El directorio de trabajo de la sesi\xF3n no est\xE1 dentro de un repositorio git.",
-    "state.gitMissing.title": "git no est\xE1 instalado",
-    "state.gitMissing.desc": "Git Gui necesita el ejecutable git en el PATH del backend.",
-    "state.backendOff.title": "El backend est\xE1 desactivado",
-    "state.backendOff.desc": "El backend de Git Gui (plugin de Python) est\xE1 desactivado. Act\xEDvalo para cargar el grafo de commits.",
-    "state.backendOff.action": "Activar backend",
-    "state.error.title": "No se pudo cargar el repositorio",
-    "state.retry": "Reintentar"
+    state: {
+      loading: "Cargando\u2026",
+      noCwd: {
+        title: "Sin directorio de trabajo",
+        desc: "Git Gui sigue a la sesi\xF3n activa. Inicia o enfoca una sesi\xF3n con directorio de trabajo para ver su grafo de commits."
+      },
+      notRepo: {
+        title: "No es un repositorio git",
+        desc: "El directorio de trabajo de la sesi\xF3n no est\xE1 dentro de un repositorio git."
+      },
+      gitMissing: {
+        title: "git no est\xE1 instalado",
+        desc: "Git Gui necesita el ejecutable git en el PATH del backend."
+      },
+      backendOff: {
+        title: "El backend est\xE1 desactivado",
+        desc: "El backend de Git Gui (plugin de Python) est\xE1 desactivado. Act\xEDvalo para cargar el grafo de commits.",
+        action: "Activar backend"
+      },
+      error: {
+        title: "No se pudo cargar el repositorio"
+      },
+      retry: "Reintentar"
+    }
   },
   fr: {
-    "chip.current": (n) => `${n} (HEAD)`,
-    "toggle.remotes": "Branches distantes",
-    "col.refs": "BRANCHE / \xC9TIQUETTE",
-    "col.graph": "GRAPHE",
-    "col.message": "MESSAGE DU COMMIT",
-    "drawer.title": "Commit",
-    "drawer.close": "Fermer",
-    "drawer.copySha": "Copier le hash du commit",
-    "drawer.copied": "Copi\xE9",
-    "drawer.author": "Auteur",
-    "drawer.committer": "Committer",
-    "drawer.parents": "Parents",
-    "drawer.noSelection": "S\xE9lectionnez un commit pour voir ses d\xE9tails",
-    "drawer.filesChanged": (n) => `${n} fichier${n === 1 ? "" : "s"} modifi\xE9${n === 1 ? "" : "s"}`,
-    "drawer.pathView": "Chemin",
-    "drawer.treeView": "Arbre",
-    "drawer.back": "Retour",
-    "drawer.binary": "Fichier binaire \u2014 pas de diff \xE0 afficher",
-    "drawer.truncated": "Diff tronqu\xE9 \xE0 256 Ko",
-    "refs.more": (n) => `+${n}`,
+    chip: {
+      current: (n) => `${n} (HEAD)`
+    },
+    toggle: {
+      remotes: "Branches distantes"
+    },
+    col: {
+      refs: "BRANCHE / \xC9TIQUETTE",
+      graph: "GRAPHE",
+      message: "MESSAGE DU COMMIT"
+    },
+    drawer: {
+      title: "Commit",
+      close: "Fermer",
+      copySha: "Copier le hash du commit",
+      copied: "Copi\xE9",
+      author: "Auteur",
+      committer: "Committer",
+      parents: "Parents",
+      noSelection: "S\xE9lectionnez un commit pour voir ses d\xE9tails",
+      filesChanged: (n) => `${n} fichier${n === 1 ? "" : "s"} modifi\xE9${n === 1 ? "" : "s"}`,
+      pathView: "Chemin",
+      treeView: "Arbre",
+      back: "Retour",
+      binary: "Fichier binaire \u2014 pas de diff \xE0 afficher",
+      truncated: "Diff tronqu\xE9 \xE0 256 Ko"
+    },
+    refs: {
+      more: (n) => `+${n}`
+    },
     nav: "Git Gui",
     pageTitle: "Git Gui",
     paneTitle: "Git Gui",
-    "command.open": "Git Gui : Ouvrir",
-    "command.refresh": "Git Gui : Actualiser",
+    command: {
+      open: "Git Gui : Ouvrir",
+      refresh: "Git Gui : Actualiser"
+    },
     refresh: "Actualiser",
     openFullView: "Ouvrir la vue compl\xE8te",
     commitCount: (n) => `${n} commit${n === 1 ? "" : "s"}`,
     detached: "HEAD d\xE9tach\xE9e",
     emptyRepo: "aucun commit",
-    "state.loading": "Chargement\u2026",
-    "state.noCwd.title": "Aucun r\xE9pertoire de travail",
-    "state.noCwd.desc": "Git Gui suit la session active. D\xE9marrez ou s\xE9lectionnez une session avec un r\xE9pertoire de travail pour voir son graphe de commits.",
-    "state.notRepo.title": "Pas un d\xE9p\xF4t git",
-    "state.notRepo.desc": "Le r\xE9pertoire de travail de la session n\u2019est pas dans un d\xE9p\xF4t git.",
-    "state.gitMissing.title": "git n\u2019est pas install\xE9",
-    "state.gitMissing.desc": "Git Gui a besoin de l\u2019ex\xE9cutable git dans le PATH du backend.",
-    "state.backendOff.title": "Le backend est d\xE9sactiv\xE9",
-    "state.backendOff.desc": "Le backend de Git Gui (plugin Python) est d\xE9sactiv\xE9. Activez-le pour charger le graphe de commits.",
-    "state.backendOff.action": "Activer le backend",
-    "state.error.title": "Impossible de charger le d\xE9p\xF4t",
-    "state.retry": "R\xE9essayer"
+    state: {
+      loading: "Chargement\u2026",
+      noCwd: {
+        title: "Aucun r\xE9pertoire de travail",
+        desc: "Git Gui suit la session active. D\xE9marrez ou s\xE9lectionnez une session avec un r\xE9pertoire de travail pour voir son graphe de commits."
+      },
+      notRepo: {
+        title: "Pas un d\xE9p\xF4t git",
+        desc: "Le r\xE9pertoire de travail de la session n\u2019est pas dans un d\xE9p\xF4t git."
+      },
+      gitMissing: {
+        title: "git n\u2019est pas install\xE9",
+        desc: "Git Gui a besoin de l\u2019ex\xE9cutable git dans le PATH du backend."
+      },
+      backendOff: {
+        title: "Le backend est d\xE9sactiv\xE9",
+        desc: "Le backend de Git Gui (plugin Python) est d\xE9sactiv\xE9. Activez-le pour charger le graphe de commits.",
+        action: "Activer le backend"
+      },
+      error: {
+        title: "Impossible de charger le d\xE9p\xF4t"
+      },
+      retry: "R\xE9essayer"
+    }
   },
   de: {
-    "chip.current": (n) => `${n} (HEAD)`,
-    "toggle.remotes": "Remote-Branches",
-    "col.refs": "BRANCH / TAG",
-    "col.graph": "GRAPH",
-    "col.message": "COMMIT-NACHRICHT",
-    "drawer.title": "Commit",
-    "drawer.close": "Schlie\xDFen",
-    "drawer.copySha": "Commit-Hash kopieren",
-    "drawer.copied": "Kopiert",
-    "drawer.author": "Autor",
-    "drawer.committer": "Committer",
-    "drawer.parents": "Eltern",
-    "drawer.noSelection": "W\xE4hle einen Commit, um Details zu sehen",
-    "drawer.filesChanged": (n) => `${n} ge\xE4nderte Datei${n === 1 ? "" : "en"}`,
-    "drawer.pathView": "Pfad",
-    "drawer.treeView": "Baum",
-    "drawer.back": "Zur\xFCck",
-    "drawer.binary": "Bin\xE4rdatei \u2014 kein Diff verf\xFCgbar",
-    "drawer.truncated": "Diff auf 256 KB gek\xFCrzt",
-    "refs.more": (n) => `+${n}`,
+    chip: {
+      current: (n) => `${n} (HEAD)`
+    },
+    toggle: {
+      remotes: "Remote-Branches"
+    },
+    col: {
+      refs: "BRANCH / TAG",
+      graph: "GRAPH",
+      message: "COMMIT-NACHRICHT"
+    },
+    drawer: {
+      title: "Commit",
+      close: "Schlie\xDFen",
+      copySha: "Commit-Hash kopieren",
+      copied: "Kopiert",
+      author: "Autor",
+      committer: "Committer",
+      parents: "Eltern",
+      noSelection: "W\xE4hle einen Commit, um Details zu sehen",
+      filesChanged: (n) => `${n} ge\xE4nderte Datei${n === 1 ? "" : "en"}`,
+      pathView: "Pfad",
+      treeView: "Baum",
+      back: "Zur\xFCck",
+      binary: "Bin\xE4rdatei \u2014 kein Diff verf\xFCgbar",
+      truncated: "Diff auf 256 KB gek\xFCrzt"
+    },
+    refs: {
+      more: (n) => `+${n}`
+    },
     nav: "Git Gui",
     pageTitle: "Git Gui",
     paneTitle: "Git Gui",
-    "command.open": "Git Gui: \xD6ffnen",
-    "command.refresh": "Git Gui: Aktualisieren",
+    command: {
+      open: "Git Gui: \xD6ffnen",
+      refresh: "Git Gui: Aktualisieren"
+    },
     refresh: "Aktualisieren",
     openFullView: "Vollansicht \xF6ffnen",
     commitCount: (n) => `${n} Commit${n === 1 ? "" : "s"}`,
     detached: "losgel\xF6ster HEAD",
     emptyRepo: "noch keine Commits",
-    "state.loading": "Laden\u2026",
-    "state.noCwd.title": "Kein Arbeitsverzeichnis",
-    "state.noCwd.desc": "Git Gui folgt der aktiven Sitzung. Starte oder fokussiere eine Sitzung mit Arbeitsverzeichnis, um den Commit-Graphen zu sehen.",
-    "state.notRepo.title": "Kein Git-Repository",
-    "state.notRepo.desc": "Das Arbeitsverzeichnis der Sitzung liegt nicht in einem Git-Repository.",
-    "state.gitMissing.title": "git ist nicht installiert",
-    "state.gitMissing.desc": "Git Gui ben\xF6tigt das git-Programm im PATH des Backends.",
-    "state.backendOff.title": "Backend ist deaktiviert",
-    "state.backendOff.desc": "Das Git-Gui-Backend (Python-Plugin) ist deaktiviert. Aktiviere es, um den Commit-Graphen zu laden.",
-    "state.backendOff.action": "Backend aktivieren",
-    "state.error.title": "Repository konnte nicht geladen werden",
-    "state.retry": "Wiederholen"
+    state: {
+      loading: "Laden\u2026",
+      noCwd: {
+        title: "Kein Arbeitsverzeichnis",
+        desc: "Git Gui folgt der aktiven Sitzung. Starte oder fokussiere eine Sitzung mit Arbeitsverzeichnis, um den Commit-Graphen zu sehen."
+      },
+      notRepo: {
+        title: "Kein Git-Repository",
+        desc: "Das Arbeitsverzeichnis der Sitzung liegt nicht in einem Git-Repository."
+      },
+      gitMissing: {
+        title: "git ist nicht installiert",
+        desc: "Git Gui ben\xF6tigt das git-Programm im PATH des Backends."
+      },
+      backendOff: {
+        title: "Backend ist deaktiviert",
+        desc: "Das Git-Gui-Backend (Python-Plugin) ist deaktiviert. Aktiviere es, um den Commit-Graphen zu laden.",
+        action: "Backend aktivieren"
+      },
+      error: {
+        title: "Repository konnte nicht geladen werden"
+      },
+      retry: "Wiederholen"
+    }
   },
   ru: {
-    "chip.current": (n) => `${n} (HEAD)`,
-    "toggle.remotes": "\u0423\u0434\u0430\u043B\u0451\u043D\u043D\u044B\u0435 \u0432\u0435\u0442\u043A\u0438",
-    "col.refs": "\u0412\u0415\u0422\u041A\u0410 / \u0422\u0415\u0413",
-    "col.graph": "\u0413\u0420\u0410\u0424",
-    "col.message": "\u0421\u041E\u041E\u0411\u0429\u0415\u041D\u0418\u0415 \u041A\u041E\u041C\u041C\u0418\u0422\u0410",
-    "drawer.title": "\u041A\u043E\u043C\u043C\u0438\u0442",
-    "drawer.close": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
-    "drawer.copySha": "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0445\u0435\u0448 \u043A\u043E\u043C\u043C\u0438\u0442\u0430",
-    "drawer.copied": "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u043E",
-    "drawer.author": "\u0410\u0432\u0442\u043E\u0440",
-    "drawer.committer": "\u041A\u043E\u043C\u043C\u0438\u0442\u0435\u0440",
-    "drawer.parents": "\u0420\u043E\u0434\u0438\u0442\u0435\u043B\u0438",
-    "drawer.noSelection": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043A\u043E\u043C\u043C\u0438\u0442, \u0447\u0442\u043E\u0431\u044B \u0443\u0432\u0438\u0434\u0435\u0442\u044C \u0434\u0435\u0442\u0430\u043B\u0438",
-    "drawer.filesChanged": (n) => {
-      const r = new Intl.PluralRules("ru").select(n);
-      return `${n} ${r === "one" ? "\u0444\u0430\u0439\u043B \u0438\u0437\u043C\u0435\u043D\u0451\u043D" : r === "few" ? "\u0444\u0430\u0439\u043B\u0430 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u043E" : "\u0444\u0430\u0439\u043B\u043E\u0432 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u043E"}`;
+    chip: {
+      current: (n) => `${n} (HEAD)`
     },
-    "drawer.pathView": "\u041F\u0443\u0442\u044C",
-    "drawer.treeView": "\u0414\u0435\u0440\u0435\u0432\u043E",
-    "drawer.back": "\u041D\u0430\u0437\u0430\u0434",
-    "drawer.binary": "\u0414\u0432\u043E\u0438\u0447\u043D\u044B\u0439 \u0444\u0430\u0439\u043B \u2014 diff \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D",
-    "drawer.truncated": "Diff \u043E\u0431\u0440\u0435\u0437\u0430\u043D \u0434\u043E 256 \u041A\u0411",
-    "refs.more": (n) => `+${n}`,
+    toggle: {
+      remotes: "\u0423\u0434\u0430\u043B\u0451\u043D\u043D\u044B\u0435 \u0432\u0435\u0442\u043A\u0438"
+    },
+    col: {
+      refs: "\u0412\u0415\u0422\u041A\u0410 / \u0422\u0415\u0413",
+      graph: "\u0413\u0420\u0410\u0424",
+      message: "\u0421\u041E\u041E\u0411\u0429\u0415\u041D\u0418\u0415 \u041A\u041E\u041C\u041C\u0418\u0422\u0410"
+    },
+    drawer: {
+      title: "\u041A\u043E\u043C\u043C\u0438\u0442",
+      close: "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
+      copySha: "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0445\u0435\u0448 \u043A\u043E\u043C\u043C\u0438\u0442\u0430",
+      copied: "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u043E",
+      author: "\u0410\u0432\u0442\u043E\u0440",
+      committer: "\u041A\u043E\u043C\u043C\u0438\u0442\u0435\u0440",
+      parents: "\u0420\u043E\u0434\u0438\u0442\u0435\u043B\u0438",
+      noSelection: "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043A\u043E\u043C\u043C\u0438\u0442, \u0447\u0442\u043E\u0431\u044B \u0443\u0432\u0438\u0434\u0435\u0442\u044C \u0434\u0435\u0442\u0430\u043B\u0438",
+      filesChanged: (n) => {
+        const r = new Intl.PluralRules("ru").select(n);
+        return `${n} ${r === "one" ? "\u0444\u0430\u0439\u043B \u0438\u0437\u043C\u0435\u043D\u0451\u043D" : r === "few" ? "\u0444\u0430\u0439\u043B\u0430 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u043E" : "\u0444\u0430\u0439\u043B\u043E\u0432 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u043E"}`;
+      },
+      pathView: "\u041F\u0443\u0442\u044C",
+      treeView: "\u0414\u0435\u0440\u0435\u0432\u043E",
+      back: "\u041D\u0430\u0437\u0430\u0434",
+      binary: "\u0414\u0432\u043E\u0438\u0447\u043D\u044B\u0439 \u0444\u0430\u0439\u043B \u2014 diff \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D",
+      truncated: "Diff \u043E\u0431\u0440\u0435\u0437\u0430\u043D \u0434\u043E 256 \u041A\u0411"
+    },
+    refs: {
+      more: (n) => `+${n}`
+    },
     nav: "Git Gui",
     pageTitle: "Git Gui",
     paneTitle: "Git Gui",
-    "command.open": "Git Gui: \u041E\u0442\u043A\u0440\u044B\u0442\u044C",
-    "command.refresh": "Git Gui: \u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C",
+    command: {
+      open: "Git Gui: \u041E\u0442\u043A\u0440\u044B\u0442\u044C",
+      refresh: "Git Gui: \u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C"
+    },
     refresh: "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C",
     openFullView: "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u043E\u043B\u043D\u044B\u0439 \u0432\u0438\u0434",
     commitCount: (n) => {
@@ -275,197 +383,305 @@ var LOCALES = {
     },
     detached: "\u043E\u0442\u0434\u0435\u043B\u0451\u043D\u043D\u044B\u0439 HEAD",
     emptyRepo: "\u043A\u043E\u043C\u043C\u0438\u0442\u043E\u0432 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442",
-    "state.loading": "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430\u2026",
-    "state.noCwd.title": "\u041D\u0435\u0442 \u0440\u0430\u0431\u043E\u0447\u0435\u0433\u043E \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430",
-    "state.noCwd.desc": "Git Gui \u0441\u043B\u0435\u0434\u0443\u0435\u0442 \u0437\u0430 \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0439 \u0441\u0435\u0441\u0441\u0438\u0435\u0439. \u0417\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u0435 \u0438\u043B\u0438 \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0441\u0435\u0441\u0441\u0438\u044E \u0441 \u0440\u0430\u0431\u043E\u0447\u0438\u043C \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u043E\u043C, \u0447\u0442\u043E\u0431\u044B \u0443\u0432\u0438\u0434\u0435\u0442\u044C \u0433\u0440\u0430\u0444 \u043A\u043E\u043C\u043C\u0438\u0442\u043E\u0432.",
-    "state.notRepo.title": "\u042D\u0442\u043E \u043D\u0435 git-\u0440\u0435\u043F\u043E\u0437\u0438\u0442\u043E\u0440\u0438\u0439",
-    "state.notRepo.desc": "\u0420\u0430\u0431\u043E\u0447\u0438\u0439 \u043A\u0430\u0442\u0430\u043B\u043E\u0433 \u0441\u0435\u0441\u0441\u0438\u0438 \u043D\u0435 \u043D\u0430\u0445\u043E\u0434\u0438\u0442\u0441\u044F \u0432\u043D\u0443\u0442\u0440\u0438 git-\u0440\u0435\u043F\u043E\u0437\u0438\u0442\u043E\u0440\u0438\u044F.",
-    "state.gitMissing.title": "git \u043D\u0435 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D",
-    "state.gitMissing.desc": "Git Gui \u043D\u0443\u0436\u0435\u043D \u0438\u0441\u043F\u043E\u043B\u043D\u044F\u0435\u043C\u044B\u0439 \u0444\u0430\u0439\u043B git \u0432 PATH \u0431\u044D\u043A\u0435\u043D\u0434\u0430.",
-    "state.backendOff.title": "\u0411\u044D\u043A\u0435\u043D\u0434 \u043E\u0442\u043A\u043B\u044E\u0447\u0451\u043D",
-    "state.backendOff.desc": "\u0411\u044D\u043A\u0435\u043D\u0434 Git Gui (Python-\u043F\u043B\u0430\u0433\u0438\u043D) \u043E\u0442\u043A\u043B\u044E\u0447\u0451\u043D. \u0412\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \u0435\u0433\u043E, \u0447\u0442\u043E\u0431\u044B \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0433\u0440\u0430\u0444 \u043A\u043E\u043C\u043C\u0438\u0442\u043E\u0432.",
-    "state.backendOff.action": "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0431\u044D\u043A\u0435\u043D\u0434",
-    "state.error.title": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0440\u0435\u043F\u043E\u0437\u0438\u0442\u043E\u0440\u0438\u0439",
-    "state.retry": "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C"
+    state: {
+      loading: "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430\u2026",
+      noCwd: {
+        title: "\u041D\u0435\u0442 \u0440\u0430\u0431\u043E\u0447\u0435\u0433\u043E \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430",
+        desc: "Git Gui \u0441\u043B\u0435\u0434\u0443\u0435\u0442 \u0437\u0430 \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0439 \u0441\u0435\u0441\u0441\u0438\u0435\u0439. \u0417\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u0435 \u0438\u043B\u0438 \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0441\u0435\u0441\u0441\u0438\u044E \u0441 \u0440\u0430\u0431\u043E\u0447\u0438\u043C \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u043E\u043C, \u0447\u0442\u043E\u0431\u044B \u0443\u0432\u0438\u0434\u0435\u0442\u044C \u0433\u0440\u0430\u0444 \u043A\u043E\u043C\u043C\u0438\u0442\u043E\u0432."
+      },
+      notRepo: {
+        title: "\u042D\u0442\u043E \u043D\u0435 git-\u0440\u0435\u043F\u043E\u0437\u0438\u0442\u043E\u0440\u0438\u0439",
+        desc: "\u0420\u0430\u0431\u043E\u0447\u0438\u0439 \u043A\u0430\u0442\u0430\u043B\u043E\u0433 \u0441\u0435\u0441\u0441\u0438\u0438 \u043D\u0435 \u043D\u0430\u0445\u043E\u0434\u0438\u0442\u0441\u044F \u0432\u043D\u0443\u0442\u0440\u0438 git-\u0440\u0435\u043F\u043E\u0437\u0438\u0442\u043E\u0440\u0438\u044F."
+      },
+      gitMissing: {
+        title: "git \u043D\u0435 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D",
+        desc: "Git Gui \u043D\u0443\u0436\u0435\u043D \u0438\u0441\u043F\u043E\u043B\u043D\u044F\u0435\u043C\u044B\u0439 \u0444\u0430\u0439\u043B git \u0432 PATH \u0431\u044D\u043A\u0435\u043D\u0434\u0430."
+      },
+      backendOff: {
+        title: "\u0411\u044D\u043A\u0435\u043D\u0434 \u043E\u0442\u043A\u043B\u044E\u0447\u0451\u043D",
+        desc: "\u0411\u044D\u043A\u0435\u043D\u0434 Git Gui (Python-\u043F\u043B\u0430\u0433\u0438\u043D) \u043E\u0442\u043A\u043B\u044E\u0447\u0451\u043D. \u0412\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \u0435\u0433\u043E, \u0447\u0442\u043E\u0431\u044B \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0433\u0440\u0430\u0444 \u043A\u043E\u043C\u043C\u0438\u0442\u043E\u0432.",
+        action: "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0431\u044D\u043A\u0435\u043D\u0434"
+      },
+      error: {
+        title: "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0440\u0435\u043F\u043E\u0437\u0438\u0442\u043E\u0440\u0438\u0439"
+      },
+      retry: "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C"
+    }
   },
   ja: {
-    "chip.current": (n) => `${n} (HEAD)`,
-    "toggle.remotes": "\u30EA\u30E2\u30FC\u30C8\u30D6\u30E9\u30F3\u30C1",
-    "col.refs": "\u30D6\u30E9\u30F3\u30C1 / \u30BF\u30B0",
-    "col.graph": "\u30B0\u30E9\u30D5",
-    "col.message": "\u30B3\u30DF\u30C3\u30C8\u30E1\u30C3\u30BB\u30FC\u30B8",
-    "drawer.title": "\u30B3\u30DF\u30C3\u30C8",
-    "drawer.close": "\u9589\u3058\u308B",
-    "drawer.copySha": "\u30B3\u30DF\u30C3\u30C8\u30CF\u30C3\u30B7\u30E5\u3092\u30B3\u30D4\u30FC",
-    "drawer.copied": "\u30B3\u30D4\u30FC\u3057\u307E\u3057\u305F",
-    "drawer.author": "\u4F5C\u6210\u8005",
-    "drawer.committer": "\u30B3\u30DF\u30C3\u30BF\u30FC",
-    "drawer.parents": "\u89AA",
-    "drawer.noSelection": "\u30B3\u30DF\u30C3\u30C8\u3092\u9078\u629E\u3059\u308B\u3068\u8A73\u7D30\u304C\u8868\u793A\u3055\u308C\u307E\u3059",
-    "drawer.filesChanged": (n) => `${n} \u4EF6\u306E\u30D5\u30A1\u30A4\u30EB\u304C\u5909\u66F4`,
-    "drawer.pathView": "\u30D1\u30B9",
-    "drawer.treeView": "\u30C4\u30EA\u30FC",
-    "drawer.back": "\u623B\u308B",
-    "drawer.binary": "\u30D0\u30A4\u30CA\u30EA\u30D5\u30A1\u30A4\u30EB \u2014 diff \u306F\u3042\u308A\u307E\u305B\u3093",
-    "drawer.truncated": "diff \u306F 256 KB \u3067\u5207\u308A\u6368\u3066\u3089\u308C\u307E\u3057\u305F",
-    "refs.more": (n) => `+${n}`,
+    chip: {
+      current: (n) => `${n} (HEAD)`
+    },
+    toggle: {
+      remotes: "\u30EA\u30E2\u30FC\u30C8\u30D6\u30E9\u30F3\u30C1"
+    },
+    col: {
+      refs: "\u30D6\u30E9\u30F3\u30C1 / \u30BF\u30B0",
+      graph: "\u30B0\u30E9\u30D5",
+      message: "\u30B3\u30DF\u30C3\u30C8\u30E1\u30C3\u30BB\u30FC\u30B8"
+    },
+    drawer: {
+      title: "\u30B3\u30DF\u30C3\u30C8",
+      close: "\u9589\u3058\u308B",
+      copySha: "\u30B3\u30DF\u30C3\u30C8\u30CF\u30C3\u30B7\u30E5\u3092\u30B3\u30D4\u30FC",
+      copied: "\u30B3\u30D4\u30FC\u3057\u307E\u3057\u305F",
+      author: "\u4F5C\u6210\u8005",
+      committer: "\u30B3\u30DF\u30C3\u30BF\u30FC",
+      parents: "\u89AA",
+      noSelection: "\u30B3\u30DF\u30C3\u30C8\u3092\u9078\u629E\u3059\u308B\u3068\u8A73\u7D30\u304C\u8868\u793A\u3055\u308C\u307E\u3059",
+      filesChanged: (n) => `${n} \u4EF6\u306E\u30D5\u30A1\u30A4\u30EB\u304C\u5909\u66F4`,
+      pathView: "\u30D1\u30B9",
+      treeView: "\u30C4\u30EA\u30FC",
+      back: "\u623B\u308B",
+      binary: "\u30D0\u30A4\u30CA\u30EA\u30D5\u30A1\u30A4\u30EB \u2014 diff \u306F\u3042\u308A\u307E\u305B\u3093",
+      truncated: "diff \u306F 256 KB \u3067\u5207\u308A\u6368\u3066\u3089\u308C\u307E\u3057\u305F"
+    },
+    refs: {
+      more: (n) => `+${n}`
+    },
     nav: "Git Gui",
     pageTitle: "Git Gui",
     paneTitle: "Git Gui",
-    "command.open": "Git Gui: \u958B\u304F",
-    "command.refresh": "Git Gui: \u66F4\u65B0",
+    command: {
+      open: "Git Gui: \u958B\u304F",
+      refresh: "Git Gui: \u66F4\u65B0"
+    },
     refresh: "\u66F4\u65B0",
     openFullView: "\u30D5\u30EB\u30D3\u30E5\u30FC\u3092\u958B\u304F",
     commitCount: (n) => `${n} \u4EF6\u306E\u30B3\u30DF\u30C3\u30C8`,
     detached: "detached HEAD",
     emptyRepo: "\u30B3\u30DF\u30C3\u30C8\u306F\u307E\u3060\u3042\u308A\u307E\u305B\u3093",
-    "state.loading": "\u8AAD\u307F\u8FBC\u307F\u4E2D\u2026",
-    "state.noCwd.title": "\u4F5C\u696D\u30C7\u30A3\u30EC\u30AF\u30C8\u30EA\u304C\u3042\u308A\u307E\u305B\u3093",
-    "state.noCwd.desc": "Git Gui \u306F\u30A2\u30AF\u30C6\u30A3\u30D6\u306A\u30BB\u30C3\u30B7\u30E7\u30F3\u306B\u8FFD\u5F93\u3057\u307E\u3059\u3002\u4F5C\u696D\u30C7\u30A3\u30EC\u30AF\u30C8\u30EA\u306E\u3042\u308B\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u958B\u59CB\u307E\u305F\u306F\u30D5\u30A9\u30FC\u30AB\u30B9\u3059\u308B\u3068\u30B3\u30DF\u30C3\u30C8\u30B0\u30E9\u30D5\u304C\u8868\u793A\u3055\u308C\u307E\u3059\u3002",
-    "state.notRepo.title": "git \u30EA\u30DD\u30B8\u30C8\u30EA\u3067\u306F\u3042\u308A\u307E\u305B\u3093",
-    "state.notRepo.desc": "\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u4F5C\u696D\u30C7\u30A3\u30EC\u30AF\u30C8\u30EA\u306F git \u30EA\u30DD\u30B8\u30C8\u30EA\u5185\u306B\u3042\u308A\u307E\u305B\u3093\u3002",
-    "state.gitMissing.title": "git \u304C\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3055\u308C\u3066\u3044\u307E\u305B\u3093",
-    "state.gitMissing.desc": "Git Gui \u306B\u306F\u30D0\u30C3\u30AF\u30A8\u30F3\u30C9\u306E PATH \u4E0A\u306E git \u5B9F\u884C\u30D5\u30A1\u30A4\u30EB\u304C\u5FC5\u8981\u3067\u3059\u3002",
-    "state.backendOff.title": "\u30D0\u30C3\u30AF\u30A8\u30F3\u30C9\u304C\u7121\u52B9\u3067\u3059",
-    "state.backendOff.desc": "Git Gui \u306E\u30D0\u30C3\u30AF\u30A8\u30F3\u30C9\uFF08Python \u30D7\u30E9\u30B0\u30A4\u30F3\uFF09\u304C\u7121\u52B9\u306B\u306A\u3063\u3066\u3044\u307E\u3059\u3002\u6709\u52B9\u306B\u3059\u308B\u3068\u30B3\u30DF\u30C3\u30C8\u30B0\u30E9\u30D5\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u3059\u3002",
-    "state.backendOff.action": "\u30D0\u30C3\u30AF\u30A8\u30F3\u30C9\u3092\u6709\u52B9\u5316",
-    "state.error.title": "\u30EA\u30DD\u30B8\u30C8\u30EA\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F",
-    "state.retry": "\u518D\u8A66\u884C"
+    state: {
+      loading: "\u8AAD\u307F\u8FBC\u307F\u4E2D\u2026",
+      noCwd: {
+        title: "\u4F5C\u696D\u30C7\u30A3\u30EC\u30AF\u30C8\u30EA\u304C\u3042\u308A\u307E\u305B\u3093",
+        desc: "Git Gui \u306F\u30A2\u30AF\u30C6\u30A3\u30D6\u306A\u30BB\u30C3\u30B7\u30E7\u30F3\u306B\u8FFD\u5F93\u3057\u307E\u3059\u3002\u4F5C\u696D\u30C7\u30A3\u30EC\u30AF\u30C8\u30EA\u306E\u3042\u308B\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u958B\u59CB\u307E\u305F\u306F\u30D5\u30A9\u30FC\u30AB\u30B9\u3059\u308B\u3068\u30B3\u30DF\u30C3\u30C8\u30B0\u30E9\u30D5\u304C\u8868\u793A\u3055\u308C\u307E\u3059\u3002"
+      },
+      notRepo: {
+        title: "git \u30EA\u30DD\u30B8\u30C8\u30EA\u3067\u306F\u3042\u308A\u307E\u305B\u3093",
+        desc: "\u30BB\u30C3\u30B7\u30E7\u30F3\u306E\u4F5C\u696D\u30C7\u30A3\u30EC\u30AF\u30C8\u30EA\u306F git \u30EA\u30DD\u30B8\u30C8\u30EA\u5185\u306B\u3042\u308A\u307E\u305B\u3093\u3002"
+      },
+      gitMissing: {
+        title: "git \u304C\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u3055\u308C\u3066\u3044\u307E\u305B\u3093",
+        desc: "Git Gui \u306B\u306F\u30D0\u30C3\u30AF\u30A8\u30F3\u30C9\u306E PATH \u4E0A\u306E git \u5B9F\u884C\u30D5\u30A1\u30A4\u30EB\u304C\u5FC5\u8981\u3067\u3059\u3002"
+      },
+      backendOff: {
+        title: "\u30D0\u30C3\u30AF\u30A8\u30F3\u30C9\u304C\u7121\u52B9\u3067\u3059",
+        desc: "Git Gui \u306E\u30D0\u30C3\u30AF\u30A8\u30F3\u30C9\uFF08Python \u30D7\u30E9\u30B0\u30A4\u30F3\uFF09\u304C\u7121\u52B9\u306B\u306A\u3063\u3066\u3044\u307E\u3059\u3002\u6709\u52B9\u306B\u3059\u308B\u3068\u30B3\u30DF\u30C3\u30C8\u30B0\u30E9\u30D5\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u3059\u3002",
+        action: "\u30D0\u30C3\u30AF\u30A8\u30F3\u30C9\u3092\u6709\u52B9\u5316"
+      },
+      error: {
+        title: "\u30EA\u30DD\u30B8\u30C8\u30EA\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F"
+      },
+      retry: "\u518D\u8A66\u884C"
+    }
   },
   zh: {
-    "chip.current": (n) => `${n} (HEAD)`,
-    "toggle.remotes": "\u8FDC\u7A0B\u5206\u652F",
-    "col.refs": "\u5206\u652F / \u6807\u7B7E",
-    "col.graph": "\u56FE\u8C31",
-    "col.message": "\u63D0\u4EA4\u4FE1\u606F",
-    "drawer.title": "\u63D0\u4EA4",
-    "drawer.close": "\u5173\u95ED",
-    "drawer.copySha": "\u590D\u5236\u63D0\u4EA4\u54C8\u5E0C",
-    "drawer.copied": "\u5DF2\u590D\u5236",
-    "drawer.author": "\u4F5C\u8005",
-    "drawer.committer": "\u63D0\u4EA4\u8005",
-    "drawer.parents": "\u7236\u8282\u70B9",
-    "drawer.noSelection": "\u9009\u62E9\u4E00\u4E2A\u63D0\u4EA4\u4EE5\u67E5\u770B\u8BE6\u60C5",
-    "drawer.filesChanged": (n) => `\u66F4\u6539\u4E86 ${n} \u4E2A\u6587\u4EF6`,
-    "drawer.pathView": "\u8DEF\u5F84",
-    "drawer.treeView": "\u6811",
-    "drawer.back": "\u8FD4\u56DE",
-    "drawer.binary": "\u4E8C\u8FDB\u5236\u6587\u4EF6\u2014\u65E0\u53EF\u663E\u793A\u7684\u5DEE\u5F02",
-    "drawer.truncated": "\u5DEE\u5F02\u5DF2\u622A\u65AD\u81F3 256 KB",
-    "refs.more": (n) => `+${n}`,
+    chip: {
+      current: (n) => `${n} (HEAD)`
+    },
+    toggle: {
+      remotes: "\u8FDC\u7A0B\u5206\u652F"
+    },
+    col: {
+      refs: "\u5206\u652F / \u6807\u7B7E",
+      graph: "\u56FE\u8C31",
+      message: "\u63D0\u4EA4\u4FE1\u606F"
+    },
+    drawer: {
+      title: "\u63D0\u4EA4",
+      close: "\u5173\u95ED",
+      copySha: "\u590D\u5236\u63D0\u4EA4\u54C8\u5E0C",
+      copied: "\u5DF2\u590D\u5236",
+      author: "\u4F5C\u8005",
+      committer: "\u63D0\u4EA4\u8005",
+      parents: "\u7236\u8282\u70B9",
+      noSelection: "\u9009\u62E9\u4E00\u4E2A\u63D0\u4EA4\u4EE5\u67E5\u770B\u8BE6\u60C5",
+      filesChanged: (n) => `\u66F4\u6539\u4E86 ${n} \u4E2A\u6587\u4EF6`,
+      pathView: "\u8DEF\u5F84",
+      treeView: "\u6811",
+      back: "\u8FD4\u56DE",
+      binary: "\u4E8C\u8FDB\u5236\u6587\u4EF6\u2014\u65E0\u53EF\u663E\u793A\u7684\u5DEE\u5F02",
+      truncated: "\u5DEE\u5F02\u5DF2\u622A\u65AD\u81F3 256 KB"
+    },
+    refs: {
+      more: (n) => `+${n}`
+    },
     nav: "Git Gui",
     pageTitle: "Git Gui",
     paneTitle: "Git Gui",
-    "command.open": "Git Gui\uFF1A\u6253\u5F00",
-    "command.refresh": "Git Gui\uFF1A\u5237\u65B0",
+    command: {
+      open: "Git Gui\uFF1A\u6253\u5F00",
+      refresh: "Git Gui\uFF1A\u5237\u65B0"
+    },
     refresh: "\u5237\u65B0",
     openFullView: "\u6253\u5F00\u5B8C\u6574\u89C6\u56FE",
     commitCount: (n) => `${n} \u4E2A\u63D0\u4EA4`,
     detached: "\u5206\u79BB\u7684 HEAD",
     emptyRepo: "\u5C1A\u65E0\u63D0\u4EA4",
-    "state.loading": "\u52A0\u8F7D\u4E2D\u2026",
-    "state.noCwd.title": "\u6CA1\u6709\u5DE5\u4F5C\u76EE\u5F55",
-    "state.noCwd.desc": "Git Gui \u8DDF\u968F\u5F53\u524D\u4F1A\u8BDD\u3002\u542F\u52A8\u6216\u805A\u7126\u4E00\u4E2A\u5E26\u6709\u5DE5\u4F5C\u76EE\u5F55\u7684\u4F1A\u8BDD\u5373\u53EF\u67E5\u770B\u5176\u63D0\u4EA4\u56FE\u3002",
-    "state.notRepo.title": "\u4E0D\u662F git \u4ED3\u5E93",
-    "state.notRepo.desc": "\u4F1A\u8BDD\u7684\u5DE5\u4F5C\u76EE\u5F55\u4E0D\u5728 git \u4ED3\u5E93\u4E2D\u3002",
-    "state.gitMissing.title": "\u672A\u5B89\u88C5 git",
-    "state.gitMissing.desc": "Git Gui \u9700\u8981\u540E\u7AEF PATH \u4E2D\u7684 git \u53EF\u6267\u884C\u6587\u4EF6\u3002",
-    "state.backendOff.title": "\u540E\u7AEF\u5DF2\u7981\u7528",
-    "state.backendOff.desc": "Git Gui \u7684\u540E\u7AEF\uFF08Python \u63D2\u4EF6\uFF09\u5DF2\u7981\u7528\u3002\u542F\u7528\u540E\u5373\u53EF\u52A0\u8F7D\u63D0\u4EA4\u56FE\u3002",
-    "state.backendOff.action": "\u542F\u7528\u540E\u7AEF",
-    "state.error.title": "\u65E0\u6CD5\u52A0\u8F7D\u4ED3\u5E93",
-    "state.retry": "\u91CD\u8BD5"
+    state: {
+      loading: "\u52A0\u8F7D\u4E2D\u2026",
+      noCwd: {
+        title: "\u6CA1\u6709\u5DE5\u4F5C\u76EE\u5F55",
+        desc: "Git Gui \u8DDF\u968F\u5F53\u524D\u4F1A\u8BDD\u3002\u542F\u52A8\u6216\u805A\u7126\u4E00\u4E2A\u5E26\u6709\u5DE5\u4F5C\u76EE\u5F55\u7684\u4F1A\u8BDD\u5373\u53EF\u67E5\u770B\u5176\u63D0\u4EA4\u56FE\u3002"
+      },
+      notRepo: {
+        title: "\u4E0D\u662F git \u4ED3\u5E93",
+        desc: "\u4F1A\u8BDD\u7684\u5DE5\u4F5C\u76EE\u5F55\u4E0D\u5728 git \u4ED3\u5E93\u4E2D\u3002"
+      },
+      gitMissing: {
+        title: "\u672A\u5B89\u88C5 git",
+        desc: "Git Gui \u9700\u8981\u540E\u7AEF PATH \u4E2D\u7684 git \u53EF\u6267\u884C\u6587\u4EF6\u3002"
+      },
+      backendOff: {
+        title: "\u540E\u7AEF\u5DF2\u7981\u7528",
+        desc: "Git Gui \u7684\u540E\u7AEF\uFF08Python \u63D2\u4EF6\uFF09\u5DF2\u7981\u7528\u3002\u542F\u7528\u540E\u5373\u53EF\u52A0\u8F7D\u63D0\u4EA4\u56FE\u3002",
+        action: "\u542F\u7528\u540E\u7AEF"
+      },
+      error: {
+        title: "\u65E0\u6CD5\u52A0\u8F7D\u4ED3\u5E93"
+      },
+      retry: "\u91CD\u8BD5"
+    }
   },
   "zh-hant": {
-    "chip.current": (n) => `${n} (HEAD)`,
-    "toggle.remotes": "\u9060\u7A0B\u5206\u652F",
-    "col.refs": "\u5206\u652F / \u6A19\u7C64",
-    "col.graph": "\u5716\u8B9C",
-    "col.message": "\u63D0\u4EA4\u8A0A\u606F",
-    "drawer.title": "\u63D0\u4EA4",
-    "drawer.close": "\u95DC\u9589",
-    "drawer.copySha": "\u8907\u88FD\u63D0\u4EA4\u96DC\u6E4A",
-    "drawer.copied": "\u5DF2\u8907\u88FD",
-    "drawer.author": "\u4F5C\u8005",
-    "drawer.committer": "\u63D0\u4EA4\u8005",
-    "drawer.parents": "\u7236\u7BC0\u9EDE",
-    "drawer.noSelection": "\u9078\u64C7\u4E00\u500B\u63D0\u4EA4\u4EE5\u6AA2\u8996\u8A73\u60C5",
-    "drawer.filesChanged": (n) => `\u8B8A\u66F4\u4E86 ${n} \u500B\u6A94\u6848`,
-    "drawer.pathView": "\u8DEF\u5F91",
-    "drawer.treeView": "\u6A39",
-    "drawer.back": "\u8FD4\u56DE",
-    "drawer.binary": "\u4E8C\u9032\u4F4D\u6A94\u6848\u2014\u7121\u53EF\u986F\u793A\u7684\u5DEE\u7570",
-    "drawer.truncated": "\u5DEE\u7570\u5DF2\u622A\u65B7\u81F3 256 KB",
-    "refs.more": (n) => `+${n}`,
+    chip: {
+      current: (n) => `${n} (HEAD)`
+    },
+    toggle: {
+      remotes: "\u9060\u7A0B\u5206\u652F"
+    },
+    col: {
+      refs: "\u5206\u652F / \u6A19\u7C64",
+      graph: "\u5716\u8B9C",
+      message: "\u63D0\u4EA4\u8A0A\u606F"
+    },
+    drawer: {
+      title: "\u63D0\u4EA4",
+      close: "\u95DC\u9589",
+      copySha: "\u8907\u88FD\u63D0\u4EA4\u96DC\u6E4A",
+      copied: "\u5DF2\u8907\u88FD",
+      author: "\u4F5C\u8005",
+      committer: "\u63D0\u4EA4\u8005",
+      parents: "\u7236\u7BC0\u9EDE",
+      noSelection: "\u9078\u64C7\u4E00\u500B\u63D0\u4EA4\u4EE5\u6AA2\u8996\u8A73\u60C5",
+      filesChanged: (n) => `\u8B8A\u66F4\u4E86 ${n} \u500B\u6A94\u6848`,
+      pathView: "\u8DEF\u5F91",
+      treeView: "\u6A39",
+      back: "\u8FD4\u56DE",
+      binary: "\u4E8C\u9032\u4F4D\u6A94\u6848\u2014\u7121\u53EF\u986F\u793A\u7684\u5DEE\u7570",
+      truncated: "\u5DEE\u7570\u5DF2\u622A\u65B7\u81F3 256 KB"
+    },
+    refs: {
+      more: (n) => `+${n}`
+    },
     nav: "Git Gui",
     pageTitle: "Git Gui",
     paneTitle: "Git Gui",
-    "command.open": "Git Gui\uFF1A\u958B\u555F",
-    "command.refresh": "Git Gui\uFF1A\u91CD\u65B0\u6574\u7406",
+    command: {
+      open: "Git Gui\uFF1A\u958B\u555F",
+      refresh: "Git Gui\uFF1A\u91CD\u65B0\u6574\u7406"
+    },
     refresh: "\u91CD\u65B0\u6574\u7406",
     openFullView: "\u958B\u555F\u5B8C\u6574\u6AA2\u8996",
     commitCount: (n) => `${n} \u500B\u63D0\u4EA4`,
     detached: "\u5206\u96E2\u7684 HEAD",
     emptyRepo: "\u5C1A\u7121\u63D0\u4EA4",
-    "state.loading": "\u8F09\u5165\u4E2D\u2026",
-    "state.noCwd.title": "\u6C92\u6709\u5DE5\u4F5C\u76EE\u9304",
-    "state.noCwd.desc": "Git Gui \u8DDF\u96A8\u76EE\u524D\u5DE5\u4F5C\u968E\u6BB5\u3002\u555F\u52D5\u6216\u805A\u7126\u4E00\u500B\u5E36\u6709\u5DE5\u4F5C\u76EE\u9304\u7684\u5DE5\u4F5C\u968E\u6BB5\u5373\u53EF\u6AA2\u8996\u5176\u63D0\u4EA4\u5716\u3002",
-    "state.notRepo.title": "\u4E0D\u662F git \u5132\u5B58\u5EAB",
-    "state.notRepo.desc": "\u5DE5\u4F5C\u968E\u6BB5\u7684\u5DE5\u4F5C\u76EE\u9304\u4E0D\u5728 git \u5132\u5B58\u5EAB\u4E2D\u3002",
-    "state.gitMissing.title": "\u672A\u5B89\u88DD git",
-    "state.gitMissing.desc": "Git Gui \u9700\u8981\u5F8C\u7AEF PATH \u4E2D\u7684 git \u53EF\u57F7\u884C\u6A94\u3002",
-    "state.backendOff.title": "\u5F8C\u7AEF\u5DF2\u505C\u7528",
-    "state.backendOff.desc": "Git Gui \u7684\u5F8C\u7AEF\uFF08Python \u5916\u639B\uFF09\u5DF2\u505C\u7528\u3002\u555F\u7528\u5F8C\u5373\u53EF\u8F09\u5165\u63D0\u4EA4\u5716\u3002",
-    "state.backendOff.action": "\u555F\u7528\u5F8C\u7AEF",
-    "state.error.title": "\u7121\u6CD5\u8F09\u5165\u5132\u5B58\u5EAB",
-    "state.retry": "\u91CD\u8A66"
+    state: {
+      loading: "\u8F09\u5165\u4E2D\u2026",
+      noCwd: {
+        title: "\u6C92\u6709\u5DE5\u4F5C\u76EE\u9304",
+        desc: "Git Gui \u8DDF\u96A8\u76EE\u524D\u5DE5\u4F5C\u968E\u6BB5\u3002\u555F\u52D5\u6216\u805A\u7126\u4E00\u500B\u5E36\u6709\u5DE5\u4F5C\u76EE\u9304\u7684\u5DE5\u4F5C\u968E\u6BB5\u5373\u53EF\u6AA2\u8996\u5176\u63D0\u4EA4\u5716\u3002"
+      },
+      notRepo: {
+        title: "\u4E0D\u662F git \u5132\u5B58\u5EAB",
+        desc: "\u5DE5\u4F5C\u968E\u6BB5\u7684\u5DE5\u4F5C\u76EE\u9304\u4E0D\u5728 git \u5132\u5B58\u5EAB\u4E2D\u3002"
+      },
+      gitMissing: {
+        title: "\u672A\u5B89\u88DD git",
+        desc: "Git Gui \u9700\u8981\u5F8C\u7AEF PATH \u4E2D\u7684 git \u53EF\u57F7\u884C\u6A94\u3002"
+      },
+      backendOff: {
+        title: "\u5F8C\u7AEF\u5DF2\u505C\u7528",
+        desc: "Git Gui \u7684\u5F8C\u7AEF\uFF08Python \u5916\u639B\uFF09\u5DF2\u505C\u7528\u3002\u555F\u7528\u5F8C\u5373\u53EF\u8F09\u5165\u63D0\u4EA4\u5716\u3002",
+        action: "\u555F\u7528\u5F8C\u7AEF"
+      },
+      error: {
+        title: "\u7121\u6CD5\u8F09\u5165\u5132\u5B58\u5EAB"
+      },
+      retry: "\u91CD\u8A66"
+    }
   },
   ar: {
-    "chip.current": (n) => `${n} (HEAD)`,
-    "toggle.remotes": "\u0627\u0644\u0641\u0631\u0648\u0639 \u0627\u0644\u0628\u0639\u064A\u062F\u0629",
-    "col.refs": "\u0641\u0631\u0639 / \u0648\u0633\u0645",
-    "col.graph": "\u0645\u062E\u0637\u0637",
-    "col.message": "\u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645",
-    "drawer.title": "\u0627\u0644\u062A\u0632\u0627\u0645",
-    "drawer.close": "\u0625\u063A\u0644\u0627\u0642",
-    "drawer.copySha": "\u0646\u0633\u062E \u0628\u0627\u0634\u0629 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645",
-    "drawer.copied": "\u062A\u0645 \u0627\u0644\u0646\u0633\u062E",
-    "drawer.author": "\u0627\u0644\u0645\u0624\u0644\u0641",
-    "drawer.committer": "\u0627\u0644\u0645\u064F\u0644\u062A\u0632\u0650\u0645",
-    "drawer.parents": "\u0627\u0644\u0622\u0628\u0627\u0621",
-    "drawer.noSelection": "\u0627\u062E\u062A\u0631 \u0627\u0644\u062A\u0632\u0627\u0645\u0627\u064B \u0644\u0639\u0631\u0636 \u062A\u0641\u0627\u0635\u064A\u0644\u0647",
-    "drawer.filesChanged": (n) => {
-      const r = new Intl.PluralRules("ar").select(n);
-      return r === "zero" ? "\u0644\u0627 \u0645\u0644\u0641\u0627\u062A \u0645\u0639\u062F\u0644\u0629" : r === "one" ? "\u0645\u0644\u0641 \u0648\u0627\u062D\u062F \u0645\u0639\u062F\u0644" : r === "two" ? "\u0645\u0644\u0641\u0627\u0646 \u0645\u0639\u062F\u0644\u0627\u0646" : `${n} \u0645\u0644\u0641\u0627\u062A \u0645\u0639\u062F\u0644\u0629`;
+    chip: {
+      current: (n) => `${n} (HEAD)`
     },
-    "drawer.pathView": "\u0645\u0633\u0627\u0631",
-    "drawer.treeView": "\u0634\u062C\u0631\u0629",
-    "drawer.back": "\u0631\u062C\u0648\u0639",
-    "drawer.binary": "\u0645\u0644\u0641 \u062B\u0646\u0627\u0626\u064A \u2014 \u0644\u0627 diff \u0644\u0644\u0639\u0631\u0636",
-    "drawer.truncated": "\u062A\u0645 \u0627\u0642\u062A\u0637\u0627\u0639 diff \u0639\u0646\u062F 256 \u0643\u064A\u0644\u0648\u0628\u0627\u064A\u062A",
-    "refs.more": (n) => `+${n}`,
+    toggle: {
+      remotes: "\u0627\u0644\u0641\u0631\u0648\u0639 \u0627\u0644\u0628\u0639\u064A\u062F\u0629"
+    },
+    col: {
+      refs: "\u0641\u0631\u0639 / \u0648\u0633\u0645",
+      graph: "\u0645\u062E\u0637\u0637",
+      message: "\u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645"
+    },
+    drawer: {
+      title: "\u0627\u0644\u062A\u0632\u0627\u0645",
+      close: "\u0625\u063A\u0644\u0627\u0642",
+      copySha: "\u0646\u0633\u062E \u0628\u0627\u0634\u0629 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645",
+      copied: "\u062A\u0645 \u0627\u0644\u0646\u0633\u062E",
+      author: "\u0627\u0644\u0645\u0624\u0644\u0641",
+      committer: "\u0627\u0644\u0645\u064F\u0644\u062A\u0632\u0650\u0645",
+      parents: "\u0627\u0644\u0622\u0628\u0627\u0621",
+      noSelection: "\u0627\u062E\u062A\u0631 \u0627\u0644\u062A\u0632\u0627\u0645\u0627\u064B \u0644\u0639\u0631\u0636 \u062A\u0641\u0627\u0635\u064A\u0644\u0647",
+      filesChanged: (n) => {
+        const r = new Intl.PluralRules("ar").select(n);
+        return r === "zero" ? "\u0644\u0627 \u0645\u0644\u0641\u0627\u062A \u0645\u0639\u062F\u0644\u0629" : r === "one" ? "\u0645\u0644\u0641 \u0648\u0627\u062D\u062F \u0645\u0639\u062F\u0644" : r === "two" ? "\u0645\u0644\u0641\u0627\u0646 \u0645\u0639\u062F\u0644\u0627\u0646" : `${n} \u0645\u0644\u0641\u0627\u062A \u0645\u0639\u062F\u0644\u0629`;
+      },
+      pathView: "\u0645\u0633\u0627\u0631",
+      treeView: "\u0634\u062C\u0631\u0629",
+      back: "\u0631\u062C\u0648\u0639",
+      binary: "\u0645\u0644\u0641 \u062B\u0646\u0627\u0626\u064A \u2014 \u0644\u0627 diff \u0644\u0644\u0639\u0631\u0636",
+      truncated: "\u062A\u0645 \u0627\u0642\u062A\u0637\u0627\u0639 diff \u0639\u0646\u062F 256 \u0643\u064A\u0644\u0648\u0628\u0627\u064A\u062A"
+    },
+    refs: {
+      more: (n) => `+${n}`
+    },
     nav: "Git Gui",
     pageTitle: "Git Gui",
     paneTitle: "Git Gui",
-    "command.open": "Git Gui: \u0641\u062A\u062D",
-    "command.refresh": "Git Gui: \u062A\u062D\u062F\u064A\u062B",
+    command: {
+      open: "Git Gui: \u0641\u062A\u062D",
+      refresh: "Git Gui: \u062A\u062D\u062F\u064A\u062B"
+    },
     refresh: "\u062A\u062D\u062F\u064A\u062B",
     openFullView: "\u0641\u062A\u062D \u0627\u0644\u0639\u0631\u0636 \u0627\u0644\u0643\u0627\u0645\u0644",
     commitCount: (n) => `${n} \u0645\u0646 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645\u0627\u062A`,
     detached: "HEAD \u0645\u0646\u0641\u0635\u0644",
     emptyRepo: "\u0644\u0627 \u062A\u0648\u062C\u062F \u0627\u0644\u062A\u0632\u0627\u0645\u0627\u062A \u0628\u0639\u062F",
-    "state.loading": "\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u062D\u0645\u064A\u0644\u2026",
-    "state.noCwd.title": "\u0644\u0627 \u064A\u0648\u062C\u062F \u0645\u062C\u0644\u062F \u0639\u0645\u0644",
-    "state.noCwd.desc": "\u064A\u062A\u0628\u0639 Git Gui \u0627\u0644\u062C\u0644\u0633\u0629 \u0627\u0644\u0646\u0634\u0637\u0629. \u0627\u0628\u062F\u0623 \u062C\u0644\u0633\u0629 \u0644\u0647\u0627 \u0645\u062C\u0644\u062F \u0639\u0645\u0644 \u0623\u0648 \u0631\u0643\u0651\u0632 \u0639\u0644\u064A\u0647\u0627 \u0644\u0639\u0631\u0636 \u0645\u062E\u0637\u0637 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645\u0627\u062A.",
-    "state.notRepo.title": "\u0644\u064A\u0633 \u0645\u0633\u062A\u0648\u062F\u0639 git",
-    "state.notRepo.desc": "\u0645\u062C\u0644\u062F \u0639\u0645\u0644 \u0627\u0644\u062C\u0644\u0633\u0629 \u0644\u064A\u0633 \u062F\u0627\u062E\u0644 \u0645\u0633\u062A\u0648\u062F\u0639 git.",
-    "state.gitMissing.title": "git \u063A\u064A\u0631 \u0645\u062B\u0628\u062A",
-    "state.gitMissing.desc": "\u064A\u062D\u062A\u0627\u062C Git Gui \u0625\u0644\u0649 \u0645\u0644\u0641 git \u0627\u0644\u062A\u0646\u0641\u064A\u0630\u064A \u0641\u064A PATH \u0627\u0644\u062E\u0644\u0641\u064A\u0629.",
-    "state.backendOff.title": "\u0627\u0644\u062E\u0644\u0641\u064A\u0629 \u0645\u0639\u0637\u0644\u0629",
-    "state.backendOff.desc": "\u062E\u0644\u0641\u064A\u0629 Git Gui (\u0625\u0636\u0627\u0641\u0629 \u0628\u0627\u064A\u062B\u0648\u0646) \u0645\u0639\u0637\u0644\u0629. \u0641\u0639\u0651\u0644\u0647\u0627 \u0644\u062A\u062D\u0645\u064A\u0644 \u0645\u062E\u0637\u0637 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645\u0627\u062A.",
-    "state.backendOff.action": "\u062A\u0641\u0639\u064A\u0644 \u0627\u0644\u062E\u0644\u0641\u064A\u0629",
-    "state.error.title": "\u062A\u0639\u0630\u0631 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0645\u0633\u062A\u0648\u062F\u0639",
-    "state.retry": "\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629"
+    state: {
+      loading: "\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u062D\u0645\u064A\u0644\u2026",
+      noCwd: {
+        title: "\u0644\u0627 \u064A\u0648\u062C\u062F \u0645\u062C\u0644\u062F \u0639\u0645\u0644",
+        desc: "\u064A\u062A\u0628\u0639 Git Gui \u0627\u0644\u062C\u0644\u0633\u0629 \u0627\u0644\u0646\u0634\u0637\u0629. \u0627\u0628\u062F\u0623 \u062C\u0644\u0633\u0629 \u0644\u0647\u0627 \u0645\u062C\u0644\u062F \u0639\u0645\u0644 \u0623\u0648 \u0631\u0643\u0651\u0632 \u0639\u0644\u064A\u0647\u0627 \u0644\u0639\u0631\u0636 \u0645\u062E\u0637\u0637 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645\u0627\u062A."
+      },
+      notRepo: {
+        title: "\u0644\u064A\u0633 \u0645\u0633\u062A\u0648\u062F\u0639 git",
+        desc: "\u0645\u062C\u0644\u062F \u0639\u0645\u0644 \u0627\u0644\u062C\u0644\u0633\u0629 \u0644\u064A\u0633 \u062F\u0627\u062E\u0644 \u0645\u0633\u062A\u0648\u062F\u0639 git."
+      },
+      gitMissing: {
+        title: "git \u063A\u064A\u0631 \u0645\u062B\u0628\u062A",
+        desc: "\u064A\u062D\u062A\u0627\u062C Git Gui \u0625\u0644\u0649 \u0645\u0644\u0641 git \u0627\u0644\u062A\u0646\u0641\u064A\u0630\u064A \u0641\u064A PATH \u0627\u0644\u062E\u0644\u0641\u064A\u0629."
+      },
+      backendOff: {
+        title: "\u0627\u0644\u062E\u0644\u0641\u064A\u0629 \u0645\u0639\u0637\u0644\u0629",
+        desc: "\u062E\u0644\u0641\u064A\u0629 Git Gui (\u0625\u0636\u0627\u0641\u0629 \u0628\u0627\u064A\u062B\u0648\u0646) \u0645\u0639\u0637\u0644\u0629. \u0641\u0639\u0651\u0644\u0647\u0627 \u0644\u062A\u062D\u0645\u064A\u0644 \u0645\u062E\u0637\u0637 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645\u0627\u062A.",
+        action: "\u062A\u0641\u0639\u064A\u0644 \u0627\u0644\u062E\u0644\u0641\u064A\u0629"
+      },
+      error: {
+        title: "\u062A\u0639\u0630\u0631 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0645\u0633\u062A\u0648\u062F\u0639"
+      },
+      retry: "\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629"
+    }
   }
 };
 
