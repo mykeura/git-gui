@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4
+
+- New: read-only upstream drift in the page header — ahead/behind counters show how many local commits are not pushed and how many remote commits are not pulled, with a tooltip naming the upstream. Strictly read-only: no fetch, so the numbers are as fresh as your last fetch, and the pair is hidden when the branch has no upstream. The new strings ship in all nine locales.
+- Fixed: the graph column no longer clips its heading at narrow widths or with a single lane — cells, column head and resizer now share one geometry with a minimum width — and the header controls (remotes toggle, refresh) moved left of the spacer so a long repository or branch name can't slide them under the window buttons.
+- Column headings gained hover tooltips, and the layout geometry is covered by tests.
+
 ## 0.1.3
 
 - Fixed: texts in the side pane, the `/git-gui` page, the commit drawer, and the empty states now appear properly translated in all nine languages instead of showing raw key codes.
