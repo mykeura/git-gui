@@ -16,6 +16,19 @@ test('gate 404 string detail → backend_disabled', () => {
   assert.equal(normalizeError(httpErr(404, { detail: 'Not Found' })).kind, 'backend_disabled')
 })
 
+test('Webapp BrowserApiError distinguishes a disabled backend from a missing commit', () => {
+  const browserError = (status, detail) => {
+    const body = JSON.stringify({ detail })
+    return Object.assign(new Error(`${status}: ${body}`), { name: 'BrowserApiError', status, body })
+  }
+  assert.equal(normalizeError(browserError(404, 'Plugin not found')).kind, 'backend_disabled')
+  assert.equal(normalizeError(browserError(404, 'Not Found')).kind, 'backend_disabled')
+  assert.deepEqual(normalizeError(browserError(404, { code: 'not_found', message: 'unknown commit' })), {
+    kind: 'not_found', message: 'unknown commit',
+  })
+  assert.equal(normalizeError(browserError(500, 'Plugin not found')).kind, 'error')
+})
+
 test('coded 404s map to their kinds', () => {
   assert.equal(normalizeError(httpErr(404, { detail: { code: 'not_found', message: 'unknown commit' } })).kind, 'not_found')
   assert.equal(normalizeError(httpErr(404, { detail: { code: 'not_a_repo', message: 'not a repo' } })).kind, 'not_a_repo')

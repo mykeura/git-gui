@@ -28,7 +28,7 @@ function errorBody(err) {
   }
 }
 function normalizeError(err) {
-  const status = typeof err?.statusCode === "number" ? err.statusCode : NaN;
+  const status = err?.statusCode ?? err?.status;
   const detail = errorBody(err)?.detail;
   const code = detail && typeof detail === "object" ? detail.code : void 0;
   const message = detail && typeof detail === "object" && detail.message || (typeof detail === "string" ? detail : "") || err?.message || String(err);

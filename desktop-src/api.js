@@ -40,7 +40,8 @@ function errorBody(err) {
 }
 
 export function normalizeError(err) {
-  const status = typeof err?.statusCode === 'number' ? err.statusCode : NaN
+  // Electron uses statusCode, while the Webapp's BrowserApiError uses status.
+  const status = err?.statusCode ?? err?.status
   const detail = errorBody(err)?.detail
   const code = detail && typeof detail === 'object' ? detail.code : undefined
   const message =
