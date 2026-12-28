@@ -1,6 +1,6 @@
 {
   "name": "git-gui",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "type": "module",
   "description": "Read-only graphical git client for Hermes Desktop — a lane-based commit graph inspired by modern graphical Git clients.",

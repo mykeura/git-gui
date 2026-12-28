@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.5
+
+- Fixed: diffs now work for files whose names look like options or path patterns, for renamed files compared against their source parent, and for repositories using SHA-256 commit IDs. Binary detection only matches Git's real binary markers instead of text that happens to mention "Binary files", and a repository with an unborn branch but history on another branch is no longer shown as empty.
+- Fixed: moving to another repository resets the selected commit, drawer and compare state, and stale pagination responses are discarded so an older load can't overwrite a newer graph.
+- Fixed: HTTP status errors from the Hermes Webapp are recognized the same way as Electron's, so error messages show the backend's detail.
+- Dev: layout benchmarks are more stable (uncached runs with a median budget).
+
 ## 0.1.4
 
 - New: read-only upstream drift in the page header — ahead/behind counters show how many local commits are not pushed and how many remote commits are not pulled, with a tooltip naming the upstream. Strictly read-only: no fetch, so the numbers are as fresh as your last fetch, and the pair is hidden when the branch has no upstream. The new strings ship in all nine locales.
