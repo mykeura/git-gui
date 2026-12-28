@@ -472,7 +472,21 @@ def test_diff_text_file(repo: Path):
     body = client.get("/diff", params={"cwd": str(repo), "sha": head, "path": "moved.txt"}).json()
     assert body["binary"] is False
     assert body["truncated"] is False
-    assert "rename from" in body["diff"] or "similarity index" in body["diff"] or "+alpha feature edit" in body["diff"]
+    assert "rename from a.txt" in body["diff"]
+    assert "rename to moved.txt" in body["diff"]
+    assert "new file mode" not in body["diff"]
+
+
+def test_diff_rename_source_becomes_directory(repo: Path):
+    git(repo, "mv", "moved.txt", "new.txt")
+    write(repo, "moved.txt/unrelated", "unrelated content\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-m", "reuse old filename as a directory")
+    head = git(repo, "rev-parse", "HEAD")
+    patch = get_diff(repo, head, "new.txt").json()["diff"]
+    assert "rename from moved.txt" in patch
+    assert "rename to new.txt" in patch
+    assert "unrelated" not in patch
 
 
 def test_diff_binary(repo: Path):
@@ -502,11 +516,32 @@ def test_diff_unknown_sha(repo: Path):
     assert detail(resp)["code"] == "not_found"
 
 
-def test_diff_dash_path_rejected(repo: Path):
+@pytest.mark.parametrize("root_commit", [True, False])
+@pytest.mark.parametrize("name", ["-foo", "foo*", "foo?", "foo[1]", ":(glob)foo*"])
+def test_diff_literal_filename(tmp_path: Path, name: str, root_commit: bool):
+    git(tmp_path, "init", "-b", "main")
+    if not root_commit:
+        git(tmp_path, "commit", "--allow-empty", "-m", "base")
+    write(tmp_path, name, "selected\n")
+    write(tmp_path, "foo1", "unrelated\n")
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-m", "add files")
+    head = git(tmp_path, "rev-parse", "HEAD")
+    resp = client.get("/diff", params={"cwd": str(tmp_path), "sha": head, "path": name})
+    assert resp.status_code == 200
+    patch = resp.json()["diff"]
+    assert "+selected" in patch
+    assert "unrelated" not in patch
+
+
+def test_diff_binary_markers_in_text(repo: Path):
+    write(repo, "notes.txt", "Binary files a and b differ\nGIT binary patch\n")
+    git(repo, "add", "notes.txt")
+    git(repo, "commit", "-m", "document binary patches")
     head = git(repo, "rev-parse", "HEAD")
-    resp = client.get("/diff", params={"cwd": str(repo), "sha": head, "path": "-foo"})
-    assert resp.status_code == 400
-    assert detail(resp)["code"] == "bad_request"
+    body = client.get("/diff", params={"cwd": str(repo), "sha": head, "path": "notes.txt"}).json()
+    assert body["binary"] is False
+    assert "+Binary files a and b differ" in body["diff"]
 
 
 # --- selectable merge parent ------------------------------------------------
@@ -738,3 +773,43 @@ def test_git_env_is_computed_per_call(monkeypatch):
     monkeypatch.setenv("PATH", os.environ["PATH"] + os.pathsep + "/git-gui-test-path")
     assert plugin_api._git_env()["PATH"] == os.environ["PATH"]
     assert plugin_api._git_env()["PATH"].endswith("/git-gui-test-path")
+
+
+def test_sha256_commit_ids_are_accepted(tmp_path: Path):
+    r = tmp_path / "sha256"
+    r.mkdir()
+    git(r, "init", "--object-format=sha256", "-b", "main")
+    write(r, "file.txt", "sha256 commit\n")
+    git(r, "add", "file.txt")
+    git(r, "commit", "-m", "sha256 commit")
+
+    head = git(r, "rev-parse", "HEAD")
+    assert len(head) == 64
+    body = get_commit(r, head)
+    assert body.status_code == 200
+    assert body.json()["sha"] == head
+    assert "+sha256 commit" in get_diff(r, head, "file.txt").json()["diff"]
+
+    write(r, "file.txt", "next version\n")
+    git(r, "commit", "-am", "second")
+    tip = git(r, "rev-parse", "HEAD")
+    assert get_commit(r, tip, head).json()["parent"] == head
+    assert "+next version" in get_diff(r, tip, "file.txt", head).json()["diff"]
+
+
+def test_unborn_orphan_branch_does_not_hide_other_history(tmp_path: Path):
+    r = tmp_path / "orphan"
+    r.mkdir()
+    git(r, "init", "-b", "main")
+    write(r, "file.txt", "history on main\n")
+    git(r, "add", "file.txt")
+    git(r, "commit", "-m", "history on main")
+    git(r, "checkout", "--orphan", "fresh")
+
+    body = client.get("/repo", params={"cwd": str(r)}).json()
+    assert body["branch"] == "fresh"
+    assert body["head"] is None
+    assert body["empty"] is False
+
+    graph = client.get("/graph", params={"cwd": str(r)}).json()
+    assert any(c["subject"] == "history on main" for c in graph["commits"])

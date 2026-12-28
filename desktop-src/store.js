@@ -74,6 +74,15 @@ export const setCompareParent = parent => {
 /** One-shot request to scroll the list to a sha (set → page consumes → clears). */
 export const $scrollToSha = atom(null)
 
+/** Clear repo-specific UI state when the host session moves to another repo. */
+export function clearRepoSelection() {
+  $selectedSha.set(null)
+  $scrollToSha.set(null)
+  $drawerView.set('files')
+  $compareParent.set(null)
+  setDrawerOpen(false)
+}
+
 export const scrollToCommit = sha => {
   selectCommit(sha)
   $scrollToSha.set(sha)

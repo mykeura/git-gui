@@ -26,7 +26,7 @@ import { bindApi } from './api'
 import { LOCALES } from './i18n'
 import { GitGuiPage } from './page'
 import { GitGuiPane, refreshAll } from './pane'
-import { bindStorage } from './store'
+import { bindStorage, clearRepoSelection } from './store'
 import cssText from './styles.css'
 
 function GitGuiTabTitle() {
@@ -43,6 +43,8 @@ const plugin = {
     ctx.i18n.register(LOCALES)
     bindApi(ctx)
     bindStorage(ctx)
+    const unsubscribeCwd = host.state.cwd.listen(clearRepoSelection)
+    ctx.onDispose(unsubscribeCwd)
 
     // Plugin-owned stylesheet: one <style> tag, removed on unload.
     const style = document.createElement('style')

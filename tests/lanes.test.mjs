@@ -126,6 +126,9 @@ test('octopus merge emits an out edge per extra parent', () => {
   assert.deepEqual(new Set(outs.map(e => e.toLane)).size, 3)
   const colors = new Set([rows[1].color, rows[2].color, rows[3].color])
   assert.equal(colors.size, 3)
+  const incoming = edgesOf(rows[4], 'in').map(e => e.fromLane)
+  assert.deepEqual(incoming.sort(), [0, 1, 2])
+  assert.equal(edgesOf(rows[4], 'pass').length, 0)
 })
 
 test('pagination boundary keeps the lane expecting the missing parent', () => {
@@ -134,7 +137,7 @@ test('pagination boundary keeps the lane expecting the missing parent', () => {
   assert.deepEqual(edgesOf(rows[0], 'out'), [{ type: 'out', toLane: 0, lane: 0, color: 0 }])
 })
 
-test('5k commits layout under 100 ms', () => {
+function benchmarkHistory() {
   // A realistic DAG: main chain with ~500 short-lived side branches of ~5
   // commits each, merged back with --no-ff merge commits.
   const commits = []
@@ -143,11 +146,10 @@ test('5k commits layout under 100 ms', () => {
   for (let b = 0; b < 500; b++) {
     const base = mainTip
     let side = base
-    const sideShas = []
     for (let k = 0; k < 5; k++) {
+      const parent = side
       side = `b${b}x${k}`
-      commits.push({ sha: side, parents: [side === `b${b}x0` ? base : sideShas[k - 1]], refs: [] })
-      sideShas.push(side)
+      commits.push(commit(side, [parent]))
     }
     mainTip = `b${b}m1`
     commits.push({ sha: mainTip, parents: [base], refs: [] })
@@ -158,16 +160,32 @@ test('5k commits layout under 100 ms', () => {
   const need = 5000 - commits.length
   for (let i = 0; i < need; i++) {
     const id = `lin${i}`
-    commits.push({ sha: id, parents: [mainTip], refs: i === 0 ? [branch('main', true), head()] : [] })
+    commits.push(commit(id, [mainTip]))
     mainTip = id
   }
-  commits.reverse()
-  const t0 = performance.now()
-  const { rows, maxLanes } = layoutGraph(commits)
-  const ms = performance.now() - t0
-  assert.equal(rows.length, 5000)
-  assert.ok(maxLanes <= 8, `maxLanes ${maxLanes} unexpectedly high`)
-  assert.ok(ms < 100, `layout took ${ms.toFixed(1)} ms`)
+  commits.at(-1).refs = [branch('main', true), head()]
+  return commits.reverse()
+}
+
+test('5k commits layout under 100 ms (median of five uncached runs)', t => {
+  // Include the first run. Fresh arrays bypass layoutGraph's WeakMap, and
+  // the median limits the effect of isolated scheduling or GC pauses.
+  const samples = Array.from({ length: 5 }, () => {
+    const commits = benchmarkHistory()
+    const start = performance.now()
+    const { rows, maxLanes } = layoutGraph(commits)
+    const elapsed = performance.now() - start
+    assert.equal(rows.length, 5000)
+    assert.equal(rows[0].isHead, true)
+    assert.equal(rows[0].lane, 0)
+    assert.equal(rows.filter(r => r.isMerge).length, 500)
+    assert.ok(maxLanes <= 8, `maxLanes ${maxLanes} unexpectedly high`)
+    return elapsed
+  })
+  const median = [...samples].sort((a, b) => a - b)[2]
+  const report = `layout median ${median.toFixed(1)} ms, samples (ms) ${samples.map(ms => ms.toFixed(1)).join(', ')}`
+  t.diagnostic(report)
+  assert.ok(median < 100, report)
 })
 
 test('4 concurrent branches get colors >= 2 indexes apart, none near blue', () => {

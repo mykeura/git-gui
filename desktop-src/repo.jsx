@@ -13,6 +13,7 @@ import { host, usePluginI18n, useQuery, useValue } from '@hermes/plugin-sdk'
 
 import { getGraph, getRepo } from './api'
 import { BackendGate, repoStatus } from './gate'
+import { createPager } from './pagination'
 
 const PAGE = 500
 
@@ -30,54 +31,21 @@ const EMPTY = { commits: [], hasMore: false, loading: true, loadingMore: false, 
 
 export function useCommitGraph(cwd, enabled, refsHash) {
   const [state, setState] = useState(EMPTY)
-  const gen = useRef(0)
-  const busy = useRef(false)
-  const len = useRef(0)
+  const pager = useRef(null)
 
   useEffect(() => {
-    const g = ++gen.current
-    busy.current = false
-    len.current = 0
-    if (!cwd || !enabled) {
-      setState(EMPTY)
-      return
-    }
     setState(EMPTY)
-    getGraph(cwd, 0, PAGE).then(
-      d => {
-        if (gen.current !== g) return
-        len.current = d.commits.length
-        setState({ commits: d.commits, hasMore: d.hasMore, loading: false, loadingMore: false, error: null })
-      },
-      e => gen.current === g && setState({ ...EMPTY, loading: false, error: e }),
-    )
+    if (!cwd || !enabled) return
+    const current = createPager(offset => getGraph(cwd, offset, PAGE), setState)
+    pager.current = current
+    current.loadMore()
+    return () => {
+      current.dispose()
+      pager.current = null
+    }
   }, [cwd, enabled, refsHash])
 
-  const loadMore = useCallback(() => {
-    if (busy.current) return
-    const g = gen.current
-    busy.current = true
-    setState(s => (s.hasMore ? { ...s, loadingMore: true } : s))
-    getGraph(cwd, len.current, PAGE).then(
-      d => {
-        busy.current = false
-        if (gen.current !== g) return
-        len.current += d.commits.length
-        setState(s => ({
-          commits: [...s.commits, ...d.commits],
-          hasMore: d.hasMore,
-          loading: false,
-          loadingMore: false,
-          error: null,
-        }))
-      },
-      e => {
-        busy.current = false
-        if (gen.current !== g) return
-        setState(s => ({ ...s, loadingMore: false, error: e }))
-      },
-    )
-  }, [cwd])
+  const loadMore = useCallback(() => pager.current?.loadMore(), [])
 
   return { ...state, loadMore }
 }

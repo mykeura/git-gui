@@ -893,6 +893,13 @@ var setCompareParent = (parent) => {
   $compareParent.set(parent || null);
 };
 var $scrollToSha = atom(null);
+function clearRepoSelection() {
+  $selectedSha.set(null);
+  $scrollToSha.set(null);
+  $drawerView.set("files");
+  $compareParent.set(null);
+  setDrawerOpen(false);
+}
 var scrollToCommit = (sha) => {
   selectCommit(sha);
   $scrollToSha.set(sha);
@@ -1345,7 +1352,6 @@ function compute(commits, primary) {
       colorCount[entry.color]++;
     }
   };
-  const CANDIDATES = [2, 3, 4, 5, 6, 7, 8, 9, 10];
   const ORDER = [6, 3, 9, 4, 8, 2, 10, 5, 7];
   const ringDist = (a, b) => Math.min(Math.abs(a - b), PALETTE_SIZE - Math.abs(a - b));
   const newColor = () => {
@@ -1354,7 +1360,7 @@ function compute(commits, primary) {
     const pick = (minDist) => {
       let best2 = -1;
       for (const i of ORDER) {
-        if (!CANDIDATES.includes(i) || colorCount[i]) continue;
+        if (colorCount[i]) continue;
         let d = PALETTE_SIZE;
         for (const b of busy) {
           const r = ringDist(i, b);
@@ -1387,7 +1393,8 @@ function compute(commits, primary) {
   let maxLanes = 0;
   for (const c of commits) {
     const isPrimary = primaryShas.has(c.sha);
-    const expecting = (expect.get(c.sha) ?? []).filter((l) => isPrimary || l > 0);
+    const waiting = expect.get(c.sha) ?? [];
+    const expecting = isPrimary && waiting.length < 2 ? waiting : waiting.filter((l) => isPrimary || l > 0);
     const edges = [];
     let lane;
     if (isPrimary && !expecting.includes(0)) {
@@ -1401,21 +1408,21 @@ function compute(commits, primary) {
       }
     }
     const color = isPrimary ? 0 : active[lane]?.color ?? newColor();
-    const consumed = /* @__PURE__ */ new Set([lane]);
     for (const l of expecting) {
       if (l === lane) continue;
       edges.push({ type: "in", fromLane: l, lane, color: active[l].color });
       setActive(l, null);
-      consumed.add(l);
     }
     if (expecting.includes(lane)) {
       edges.push({ type: "in", fromLane: lane, lane, color });
     }
     const parents = c.parents ?? [];
+    const extraLanes = parents.length > 1 ? /* @__PURE__ */ new Set() : null;
     if (parents.length) {
       setActive(lane, { sha: parents[0], color });
       edges.push({ type: "out", toLane: lane, lane, color });
-      for (const p of parents.slice(1)) {
+      for (let i = 1; i < parents.length; i++) {
+        const p = parents[i];
         const pPrimary = primaryShas.has(p);
         let toLane;
         if (pPrimary) {
@@ -1429,13 +1436,13 @@ function compute(commits, primary) {
           }
         }
         edges.push({ type: "out", toLane, lane, color: pPrimary ? 0 : active[toLane].color });
-        consumed.add(toLane);
+        extraLanes.add(toLane);
       }
     } else {
       setActive(lane, null);
     }
     for (let l = 0; l < active.length; l++) {
-      if (active[l] && !consumed.has(l)) {
+      if (active[l] && l !== lane && !extraLanes?.has(l)) {
         edges.push({ type: "pass", lane: l, color: active[l].color });
       }
     }
@@ -1530,6 +1537,41 @@ import {
 // desktop-src/repo.jsx
 import { useCallback as useCallback2, useEffect as useEffect2, useRef as useRef2, useState as useState3 } from "react";
 import { host as host2, usePluginI18n as usePluginI18n3, useQuery as useQuery2, useValue as useValue2 } from "@hermes/plugin-sdk";
+
+// desktop-src/pagination.js
+function createPager(fetchPage, setState) {
+  let disposed = false;
+  let busy = false;
+  let offset = 0;
+  let hasMore = true;
+  async function loadMore() {
+    if (disposed || busy || !hasMore) return;
+    busy = true;
+    if (offset) setState((s) => ({ ...s, loadingMore: true }));
+    try {
+      const page = await fetchPage(offset);
+      if (disposed) return;
+      offset += page.commits.length;
+      hasMore = page.hasMore;
+      setState((s) => ({
+        commits: [...s.commits, ...page.commits],
+        hasMore: page.hasMore,
+        loading: false,
+        loadingMore: false,
+        error: null
+      }));
+    } catch (error) {
+      if (!disposed) setState((s) => ({ ...s, loading: false, loadingMore: false, error }));
+    } finally {
+      busy = false;
+    }
+  }
+  return { loadMore, dispose: () => {
+    disposed = true;
+  } };
+}
+
+// desktop-src/repo.jsx
 import { jsx as jsx5, jsxs as jsxs5 } from "react/jsx-runtime";
 var PAGE = 500;
 function useRepo(cwd) {
@@ -1544,52 +1586,19 @@ function useRepo(cwd) {
 var EMPTY = { commits: [], hasMore: false, loading: true, loadingMore: false, error: null };
 function useCommitGraph(cwd, enabled, refsHash) {
   const [state, setState] = useState3(EMPTY);
-  const gen = useRef2(0);
-  const busy = useRef2(false);
-  const len = useRef2(0);
+  const pager = useRef2(null);
   useEffect2(() => {
-    const g = ++gen.current;
-    busy.current = false;
-    len.current = 0;
-    if (!cwd || !enabled) {
-      setState(EMPTY);
-      return;
-    }
     setState(EMPTY);
-    getGraph(cwd, 0, PAGE).then(
-      (d) => {
-        if (gen.current !== g) return;
-        len.current = d.commits.length;
-        setState({ commits: d.commits, hasMore: d.hasMore, loading: false, loadingMore: false, error: null });
-      },
-      (e) => gen.current === g && setState({ ...EMPTY, loading: false, error: e })
-    );
+    if (!cwd || !enabled) return;
+    const current = createPager((offset) => getGraph(cwd, offset, PAGE), setState);
+    pager.current = current;
+    current.loadMore();
+    return () => {
+      current.dispose();
+      pager.current = null;
+    };
   }, [cwd, enabled, refsHash]);
-  const loadMore = useCallback2(() => {
-    if (busy.current) return;
-    const g = gen.current;
-    busy.current = true;
-    setState((s) => s.hasMore ? { ...s, loadingMore: true } : s);
-    getGraph(cwd, len.current, PAGE).then(
-      (d) => {
-        busy.current = false;
-        if (gen.current !== g) return;
-        len.current += d.commits.length;
-        setState((s) => ({
-          commits: [...s.commits, ...d.commits],
-          hasMore: d.hasMore,
-          loading: false,
-          loadingMore: false,
-          error: null
-        }));
-      },
-      (e) => {
-        busy.current = false;
-        if (gen.current !== g) return;
-        setState((s) => ({ ...s, loadingMore: false, error: e }));
-      }
-    );
-  }, [cwd]);
+  const loadMore = useCallback2(() => pager.current?.loadMore(), []);
   return { ...state, loadMore };
 }
 function useGitGui() {
@@ -1942,6 +1951,8 @@ var plugin = {
     ctx.i18n.register(LOCALES);
     bindApi(ctx);
     bindStorage(ctx);
+    const unsubscribeCwd = host4.state.cwd.listen(clearRepoSelection);
+    ctx.onDispose(unsubscribeCwd);
     const style = document.createElement("style");
     style.dataset.plugin = "git-gui";
     style.textContent = styles_default;

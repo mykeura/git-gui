@@ -30,7 +30,7 @@ from fastapi import APIRouter, HTTPException, Query
 
 router = APIRouter()
 
-_SHA_RE = re.compile(r"^[0-9a-fA-F]{4,40}$")
+_SHA_RE = re.compile(r"^[0-9a-fA-F]{4,64}$")
 _DIFF_CAP_BYTES = 256 * 1024
 _GIT_TIMEOUT = 15
 
@@ -142,7 +142,7 @@ def _resolve_base(parents: list[str], parent: Optional[str]) -> tuple[Optional[s
 def _valid_path(path: str) -> str:
     if not path:
         raise _err(400, "bad_request", "path is required")
-    if path.startswith("-"):
+    if "\x00" in path:
         raise _err(400, "bad_request", f"invalid path: {path!r}")
     return path
 
@@ -159,6 +159,16 @@ def _head_info(root: str) -> tuple[Optional[str], Optional[str]]:
     sym = _try_git(root, ["symbolic-ref", "-q", "--short", "HEAD"])
     branch = _text(sym).strip() if sym is not None else None
     return sha, branch or None
+
+
+def _has_commits(root: str) -> bool:
+    """Whether any commit is reachable from a ref, including non-current branches.
+
+    An unborn orphan branch has no ``HEAD`` commit even when the repository
+    still has history on another branch.
+    """
+    proc = _try_git(root, ["rev-list", "--exclude=refs/stash", "--all", "--max-count=1"])
+    return proc is not None and bool(_text(proc).strip())
 
 
 def _upstream_status(
@@ -330,7 +340,7 @@ def repo(cwd: str = Query(...)) -> dict[str, Any]:
         "head": head,
         "branch": branch,
         "detached": head is not None and branch is None,
-        "empty": head is None,
+        "empty": head is None and not _has_commits(root),
         "refsHash": _refs_hash(root, head, branch),
         "upstream": upstream,
         "ahead": ahead,
@@ -476,13 +486,26 @@ def diff(
     parents = _text(header).split()
     base, parent_index = _resolve_base(parents, parent)
 
+    paths = [path]
     if base:
-        args = ["diff", "--no-ext-diff", "--no-textconv", "-M", base, sha, "--", path]
+        args = ["diff", "--no-ext-diff", "--no-textconv", "-M"]
+        # Git filters paths before detecting renames. Include the source from
+        # this parent so the patch agrees with the commit's file list.
+        renames = _diff_tree(root, sha, base, ["--name-status", "--diff-filter=R"])
+        for entry in _parse_name_status(renames):
+            if entry["path"] == path:
+                paths.append(entry["oldPath"])
+                # A former filename may now be a directory. Exclude unrelated
+                # additions under it that even a literal pathspec matches.
+                args.append("--diff-filter=R")
+                break
+        args.extend([base, sha])
     else:
-        args = ["diff-tree", "--no-ext-diff", "--no-textconv", "--root", "-r", "-p", "-M", "--no-commit-id", sha, "--", path]
-    proc = _run_git(root, args)
+        args = ["diff-tree", "--no-ext-diff", "--no-textconv", "--root", "-r", "-p", "-M", "--no-commit-id", sha]
+    proc = _run_git(root, ["--literal-pathspecs", *args, "--", *paths])
     raw = proc.stdout
-    binary = b"Binary files" in raw or b"GIT binary patch" in raw
+    # Text in a hunk has a prefix (+, - or space), unlike Git's binary markers.
+    binary = re.search(rb"^(?:Binary files .* differ|GIT binary patch)$", raw, re.MULTILINE) is not None
     empty = not binary and len(raw) == 0
     truncated = len(raw) > _DIFF_CAP_BYTES
     if truncated:

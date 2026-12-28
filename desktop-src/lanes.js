@@ -123,7 +123,8 @@ function compute(commits, primary) {
   // of branch hands. ORDER spreads picks around the wheel so SEQUENTIAL
   // branches — the common case, where each starts with only lane 0 active —
   // still get clearly different colors instead of always the same hue.
-  const CANDIDATES = [2, 3, 4, 5, 6, 7, 8, 9, 10]
+  // ORDER contains every eligible hue, so checking a second candidate list
+  // inside the hot color-allocation loop is unnecessary.
   const ORDER = [6, 3, 9, 4, 8, 2, 10, 5, 7]
   const ringDist = (a, b) => Math.min(Math.abs(a - b), PALETTE_SIZE - Math.abs(a - b))
 
@@ -137,7 +138,7 @@ function compute(commits, primary) {
     const pick = minDist => {
       let best = -1
       for (const i of ORDER) {
-        if (!CANDIDATES.includes(i) || colorCount[i]) continue
+        if (colorCount[i]) continue
         let d = PALETTE_SIZE
         for (const b of busy) {
           const r = ringDist(i, b)
@@ -175,7 +176,12 @@ function compute(commits, primary) {
 
   for (const c of commits) {
     const isPrimary = primaryShas.has(c.sha)
-    const expecting = (expect.get(c.sha) ?? []).filter(l => isPrimary || l > 0)
+    const waiting = expect.get(c.sha) ?? []
+    // Convergence below removes lanes from `waiting` via expectDel, so keep a
+    // snapshot when multiple lines are arriving at this commit.
+    const expecting = isPrimary && waiting.length < 2
+      ? waiting
+      : waiting.filter(l => isPrimary || l > 0)
     const edges = []
 
     let lane
@@ -191,14 +197,11 @@ function compute(commits, primary) {
     }
     const color = isPrimary ? 0 : (active[lane]?.color ?? newColor())
 
-    const consumed = new Set([lane])
-
     // Converge: every other lane expecting this commit folds into the dot.
     for (const l of expecting) {
       if (l === lane) continue
       edges.push({ type: 'in', fromLane: l, lane, color: active[l].color })
       setActive(l, null)
-      consumed.add(l)
     }
     // Own line arriving from above.
     if (expecting.includes(lane)) {
@@ -207,10 +210,13 @@ function compute(commits, primary) {
 
     // Outgoing: first parent keeps lane+color; extras merge or fork.
     const parents = c.parents ?? []
+    // Only merges can touch another lane that remains active below this row.
+    const extraLanes = parents.length > 1 ? new Set() : null
     if (parents.length) {
       setActive(lane, { sha: parents[0], color })
       edges.push({ type: 'out', toLane: lane, lane, color })
-      for (const p of parents.slice(1)) {
+      for (let i = 1; i < parents.length; i++) {
+        const p = parents[i]
         const pPrimary = primaryShas.has(p)
         let toLane
         if (pPrimary) {
@@ -224,7 +230,7 @@ function compute(commits, primary) {
           }
         }
         edges.push({ type: 'out', toLane, lane, color: pPrimary ? 0 : active[toLane].color })
-        consumed.add(toLane)
+        extraLanes.add(toLane)
       }
     } else {
       setActive(lane, null)
@@ -232,7 +238,7 @@ function compute(commits, primary) {
 
     // Pass-throughs for every line we didn't touch.
     for (let l = 0; l < active.length; l++) {
-      if (active[l] && !consumed.has(l)) {
+      if (active[l] && l !== lane && !extraLanes?.has(l)) {
         edges.push({ type: 'pass', lane: l, color: active[l].color })
       }
     }
